@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b10">
+<meta name="description" content="Prueba los acabados de Eagle Dock para JinSB en una simulación interactiva sin conexión al iPhone.">
+<title>Eagle Dock 0.1.0 · JinSB</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;font-synthesis:none;--ink:#f7f9fc;--sub:#acb5c4;--rule:#ffffff18;--lamp:217,235,255;--light:#b9c5d3;--strength:.85;--time:2s}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 64% 70% at 73% 42%,#141e2b 0%,transparent 86%),#090b10;color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{background:transparent;border:0;padding:0}button:disabled,input:disabled{cursor:default}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid #ade4ff;outline-offset:4px}
+svg{display:block;flex-shrink:0}
+.wrap{width:min(1116px,100% - 88px);margin:auto}
+header,nav,.brand,.source,.line,.two,.replay,footer,.preview-nav{display:flex;align-items:center}
+header,footer,.line,.preview-nav{justify-content:space-between}
+header{height:87px;border-bottom:1px solid var(--rule)}
+.brand{font-size:16px;font-weight:680;letter-spacing:2px;gap:10px}
+.brand svg{background:linear-gradient(130deg,#2d445b,#111a28);border:1px solid #95bee349;border-radius:11px;padding:3px;width:37px;height:37px}
+.brand small{font-size:13px;color:#a3afc1;letter-spacing:0;font-weight:450;margin-left:3px}
+nav{gap:28px;font-size:14px;font-weight:510}
+nav a:first-child{color:var(--sub)}
+nav a:first-child:hover{color:white}
+.source{gap:8px;background:#f6f8fb;color:#10141a;border-radius:32px;padding:11px 17px;font-weight:600;font-size:13px}
+.source:hover{background:#cae6ff}
+main{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);gap:34px clamp(48px,8vw,126px);padding:clamp(44px,6.4vh,89px) 0;align-items:center}
+.intro{align-self:end}
+.version{font-size:11px;letter-spacing:1.6px;font-weight:610;color:#a8c5db;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+.version:before{content:"";display:block;width:22px;height:1px;background:currentColor}
+h1{font-size:clamp(45px,5vw,70px);font-weight:650;line-height:1.09;letter-spacing:-.042em;margin:14px 0 13px}
+.intro p{margin:0;color:#b2bdcd;font-weight:400;line-height:1.48;font-size:clamp(15px,1.3vw,17px);max-width:395px;letter-spacing:-.012em}
+.controls{grid-row:2;display:grid;gap:21px;align-self:start}
+.line{font-size:14px;font-weight:550;gap:8px}
+.choices,.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.choices{margin-top:11px}
+.choices button{border:1px solid #fff2;border-radius:15px;font-weight:550;display:flex;align-items:center;justify-content:center;gap:9px;min-height:53px;font-size:14px;background:#ffffff06;color:#ced6e2;transition:background .2s,border-color .2s}
+.choices button[aria-pressed=true]{border-color:var(--light);background:rgba(var(--lamp),.10);color:white}
+.choices button:hover{background:#ffffff12}
+.choices i{width:24px;aspect-ratio:1;border-radius:50%;border:1px solid #fff3;box-shadow:inset 1px 2px 4px #fff4;background:linear-gradient(145deg,#fff,#484d59 33%,#090c14 61%,#8398ae)}
+.choices [data-tone="1"] i{background:linear-gradient(145deg,#ebffff,#2497bb 34%,#072540 65%,#46e4ff)}
+.choices [data-tone="2"] i{background:linear-gradient(145deg,#ebdbff,#9762d8 34%,#21133e 65%,#7b85f2)}
+.segments{margin-top:11px;gap:3px;padding:4px;border-radius:14px;background:#ffffff09;border:1px solid #fff1}
+.segments button,.two button{font-size:13px;min-height:35px;border-radius:10px;color:#abb5c4;font-weight:560;transition:background .2s,color .2s}
+.segments button[aria-pressed=true],.two button[aria-pressed=true]{background:#363c48;color:white;box-shadow:0 1px 6px #0003}
+.segments button:not(:disabled):hover,.two button:hover{color:white}
+output{color:#c8d4e6;font-variant-numeric:tabular-nums;font-size:13px;font-weight:510}
+.range{display:grid;gap:4px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:28px;background:transparent;margin:0;border:0;padding:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:6px;background:linear-gradient(to right,#e0eaf5 var(--p),#373d48 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;background:white;border-radius:50%;margin-top:-7.5px;box-shadow:0 1px 6px #0006}
+input[type=range]::-moz-range-track{height:4px;border-radius:6px;background:linear-gradient(to right,#e0eaf5 var(--p),#373d48 var(--p))}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;background:white;border-radius:50%;border:0}
+.muted{opacity:.5}
+.switch-row{cursor:pointer;min-height:40px}
+.switch-row+.switch-row{margin-top:-10px}
+.switch-row input{appearance:none;-webkit-appearance:none;width:46px;height:28px;background:#343944;border-radius:20px;margin:0;position:relative;transition:background .16s}
+.switch-row input:before{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:100%;background:white;box-shadow:0 1px 6px #0004;transition:transform .17s}
+.switch-row input:checked{background:#b7d6ed}
+.switch-row input:checked:before{transform:translateX(18px);background:#101820}
+.preview{grid-column:2;grid-row:1/3;position:relative;isolation:isolate;width:100%;max-width:550px;justify-self:center}
+.preview:before{content:"";position:absolute;z-index:-1;inset:3% 0 0;background:radial-gradient(ellipse 65% 58% at 50% 55%,rgba(var(--lamp),.13),transparent);pointer-events:none}
+.preview-nav{gap:8px;margin:0 4px -15px;position:relative;z-index:2;flex-wrap:wrap}
+.preview-nav strong{font-size:12px;font-weight:510;letter-spacing:.015em;color:#c1cede;display:flex;align-items:center;gap:8px}
+.preview-nav strong:before{content:"";background:var(--light);box-shadow:0 0 10px var(--light);border-radius:50%;width:6px;height:6px}
+.two{padding:3px;gap:3px;border:1px solid #ffffff1c;background:#111823b8;border-radius:24px}
+.two button{padding:0 14px;min-height:31px;border-radius:18px;font-size:12px}
+.phone{position:relative;container-type:inline-size;width:100%;aspect-ratio:424/390;isolation:isolate;mask-image:linear-gradient(transparent 0%,#000 24%);-webkit-mask-image:linear-gradient(transparent 0%,#000 24%)}
+.device,.display,.wall,.glass,.coat,.icons,.lamp,.rim,.field{position:absolute;inset:0}
+.device{inset:0 .3% .5%;border-radius:0 0 16.5cqw 16.5cqw;background:linear-gradient(102deg,#414854,#bfc4c9 .5%,#5f6875 1.6%,#1c222b 4%,#9298a1 44%,#383d47 79%,#b7b8c0 100%);box-shadow:inset 0 -2px 3px #0009,inset 0 -4px 3px #ffffff40,0 1px 1px #ffffff40}
+.device:before{content:"";position:absolute;inset:.76cqw;border-radius:0 0 15.84cqw 15.84cqw;background:#040509;box-shadow:0 0 1px 1px #000,inset 0 -2px 1px #ffffff16}
+.display{inset:0 2.57cqw 2.57cqw;border-radius:0 0 14.06cqw 14.06cqw;overflow:hidden;background:#102134;container-type:inline-size}
+.wall{width:100%;height:100%;object-fit:cover}
+.apps,.icons{display:flex;justify-content:space-between}
+.apps{position:absolute;left:7.9%;right:7.9%;top:24%}
+.apps div{display:flex;flex-direction:column;align-items:center;gap:1.25cqw;color:white;text-shadow:0 .3cqw .8cqw #02081785;font-size:2.98cqw;font-weight:510;letter-spacing:-.01em}
+.app{width:15.42cqw;height:15.42cqw;border-radius:24%;overflow:hidden;box-shadow:0 .4cqw 1.3cqw #060b153b,0 0 .1cqw #0004,inset 0 .25cqw .1cqw #fff7}
+.dots{position:absolute;left:50%;transform:translateX(-50%);bottom:34%;display:flex;align-items:center;gap:1.75cqw}
+.dots i{width:1.6cqw;height:1.6cqw;background:#ffffff70;border-radius:100%;box-shadow:0 0 .5cqw #10152222}
+.dots i:first-child{background:white}
+.dock{position:absolute;bottom:3.75%;left:3.69%;right:3.69%;aspect-ratio:372.33/103.67;isolation:isolate}
+.glass,.coat,.rim{border-radius:9.7cqw}
+.glass{backdrop-filter:blur(4cqw) saturate(1.4);-webkit-backdrop-filter:blur(4cqw) saturate(1.4);background:linear-gradient(125deg,#effcff44,#c5d3ea38 40%,#e7dbfb46);box-shadow:inset 0 .25cqw .5cqw #fff8,inset 0 -.22cqw .3cqw #2436504f,0 .8cqw 2cqw #1423422e}
+.coat{overflow:hidden;opacity:var(--strength);pointer-events:none}
+.field{background:linear-gradient(164.44deg,rgba(185,197,211,.68),rgba(52,57,68,.83) 22%,rgba(17,19,26,.91) 55%,rgba(11,13,17,.91) 84%,rgba(72,78,91,.82))}
+[data-tint="1"] .field{background:linear-gradient(164.44deg,rgba(203,253,255,.68),rgba(41,116,142,.83) 22%,rgba(11,48,71,.91) 55%,rgba(12,25,48,.91) 84%,rgba(32,114,139,.82))}
+[data-tint="2"] .field{background:linear-gradient(164.44deg,rgba(243,203,255,.68),rgba(112,72,161,.83) 22%,rgba(48,30,82,.91) 55%,rgba(15,24,60,.91) 84%,rgba(41,68,114,.82))}
+[data-tint="1"]{--lamp:81,228,255;--light:#91edff}
+[data-tint="2"]{--lamp:171,133,255;--light:#d6b4ff}
+.lamp{background:radial-gradient(ellipse 45% 77% at 72% 112%,rgba(var(--lamp),.65),rgba(var(--lamp),.24) 45%,rgba(var(--lamp),0))}
+.rim{border:.286cqw solid #ffffff7a}
+.streak{position:absolute;top:0;height:100%;width:68%;left:-68%;background:linear-gradient(126.23deg,#fff0 24.846%,rgba(255,255,255,.055) 40.944%,rgba(255,255,255,.31) 48.994%,rgba(255,255,255,.18) 53.018%,rgba(255,255,255,.04) 62.577%,#fff0 75.154%)}
+.icons{align-items:center;inset:0 5.4%;pointer-events:none}
+.run .streak{animation:glint var(--time) ease-in-out}
+.loop .streak{animation-iteration-count:infinite}
+@keyframes glint{to{transform:translateX(247.058824%)}}
+[hidden]{display:none!important}
+.replay{font-size:14px;font-weight:550;gap:9px;margin:21px auto 0;min-height:43px;justify-content:center;padding:0 18px;border-radius:24px;border:1px solid #ffffff26;background:#141b24;color:#e3ebf6}
+.replay:hover:not(:disabled){background:#252e3b}
+.replay:disabled{color:#b5c2d2;background:transparent;border-color:transparent}
+#hint{color:#a2aebe;font-size:13px;line-height:1.4;text-align:center;max-width:420px;margin:12px auto 0}
+footer{gap:16px;padding:24px 0 32px;border-top:1px solid var(--rule);font-size:13px;color:var(--sub);line-height:1.5}
+footer strong{font-weight:590;color:#d9e3f1}
+footer a{white-space:nowrap;color:#e5ebf3;border-bottom:1px solid #b5c7dd44}
+footer a:hover{border-color:currentColor}
+@media(max-width:960px){.wrap{width:calc(100% - 52px)}main{gap:25px 36px}.choices button{font-size:13px;gap:6px}.choices i{width:18px}.preview-nav{margin:0 0 -5px}}
+@media(max-width:800px){
+.wrap{width:calc(100% - 38px);max-width:535px}header{height:71px}.brand small{display:none}
+.brand{font-size:14px;gap:8px}.brand svg{width:32px;height:32px}
+nav{gap:18px;font-size:13px}.source{font-size:12px;padding:10px 13px;gap:5px}
+main{display:flex;flex-direction:column;align-items:stretch;gap:26px;padding:32px 0}
+.intro{align-self:auto}h1{font-size:43px;margin:9px 0}.intro p{font-size:15px}
+.preview{order:1}.controls{order:2;align-self:auto;gap:17px}
+.preview-nav{margin:0 0 -16px}.two button{padding:0 12px;min-height:33px}
+.replay{margin-top:8px;font-size:13px}
+#hint{font-size:12px;margin-top:6px}.choices i{width:22px}.segments button{min-height:38px}
+footer{align-items:flex-start;flex-direction:column;gap:12px}
+}
+@media(max-width:440px){nav a:first-child{display:none}.wrap{width:calc(100% - 32px)}}
+@media(max-width:360px){.choices i{width:17px}.choices button,.segments button{font-size:12px}.preview-nav strong{font-size:11px}.two button{padding:0 9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="m4 10 11 5L28 7l-5 11-8 7 1-7L4 10Z" fill="#dff6ff"/><path d="m15 15 1 3 7-6" stroke="#173443" stroke-width="1.5"/></svg>EAGLE <small>para JinSB</small></div>
+  <nav><a href="../">Eagle Island</a><a class="source" href="../repo.json">Fuente de JinSB <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></nav>
+</header>
+<main>
+ <section class="intro">
+  <div class="version">JinSB &nbsp;·&nbsp; 0.1.0</div>
+  <h1>Eagle Dock</h1>
+  <p>Un reflejo recorre el cristal ahumado al activar el tema o al crearse de nuevo el Dock.</p>
+ </section>
+ <section class="preview" aria-label="Simulación interactiva">
+  <div class="preview-nav"><strong>Simulación</strong>
+   <div class="two" role="group" aria-label="Comparar el aspecto del Dock">
+     <button data-on="0" aria-pressed="false">Original</button><button data-on="1" aria-pressed="true">Eagle</button>
+   </div>
+  </div>
+  <div class="phone" aria-hidden="true">
+   <div class="device"><div class="display">
+    <svg class="wall" viewBox="0 0 402 376" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+     <defs>
+      <linearGradient id="night" x2="0.8" y2="1"><stop stop-color="#080d1b"/><stop offset=".36" stop-color="#1f3765"/><stop offset=".65" stop-color="#7ca5db"/><stop offset=".85" stop-color="#e8c7cd"/><stop offset="1" stop-color="#2f4d87"/></linearGradient>
+      <radialGradient id="bright"><stop stop-color="#ffdcbe"/><stop offset=".4" stop-color="#ffb389" stop-opacity=".6"/><stop offset="1" stop-color="#ff8db1" stop-opacity="0"/></radialGradient>
+      <linearGradient id="hills" x2=".1" y2="1"><stop stop-color="#959aca"/><stop offset=".7" stop-color="#374b82"/><stop offset="1" stop-color="#283560"/></linearGradient>
+      <linearGradient id="slopes" x1="1" x2=".2" y2=".6"><stop stop-color="#7284b0"/><stop offset=".7" stop-color="#223059"/><stop offset="1" stop-color="#0d1535"/></linearGradient>
+      <linearGradient id="dark" x2=".6" y2="1"><stop stop-color="#162849"/><stop offset="1" stop-color="#0b132c"/></linearGradient>
+      <linearGradient id="water" x2="0" y2="1"><stop stop-color="#857eac"/><stop offset=".15" stop-color="#a2a7d0"/><stop offset="1" stop-color="#223469"/></linearGradient>
+      <linearGradient id="ice"><stop stop-color="#fcdae5" stop-opacity=".6"/><stop offset="1" stop-color="#c1dcff" stop-opacity=".05"/></linearGradient>
+     </defs>
+     <rect width="402" height="376" fill="url(#night)"/>
+     <ellipse cx="342" cy="226" rx="235" ry="132" fill="url(#bright)"/>
+     <path d="M0 174Q85 196 225 194T402 191V216H0" fill="url(#ice)" opacity=".24"/>
+     <path d="M402 166Q310 191 97 201L402 186" fill="url(#ice)" opacity=".4"/>
+     <circle cx="322" cy="209" r="19" fill="#fff3db"/>
+     <path fill="url(#hills)" d="M0 182L58 168 112 203 141 187 184 214 208 210 251 218 285 202 329 220 347 206 385 195 402 180V282H0Z"/>
+     <path fill="url(#slopes)" d="M402 168L374 186 359 192 329 218 307 226 299 224 255 239 202 253 402 271Z"/>
+     <path fill="url(#water)" d="M0 247H402V376H0Z"/>
+     <path fill="#ffdec8" d="M302 248h48l-28 2 41 1-65 1 42 1-16 1 25 2-61-1 23 2-12 2 26 2 13 3-53 4 9-3-20-3 36-1-26-2 10-6-20-1z" opacity=".54"/>
+     <path fill="url(#dark)" d="M0 166l29 8 25 13 21 1 30 22 49 16 4 9 43 10 21 2-52 3 11 3-124 5 43 5L0 269Z"/>
+     <path d="M0 201Q23 206 43 220T100 239L181 251 110 244Q80 241 75 236T0 219Z" fill="#96a5db" opacity=".17"/>
+     <path d="M402 210L366 223 354 235 327 239 291 243 274 249 402 247Z" fill="#233666"/>
+     <path d="M402 253L373 256 384 263 326 269 289 275 274 283 242 288 219 298 212 312 114 376H402Z" fill="#091633"/>
+     <path d="M0 271L45 280 76 304 124 316 143 337 222 376H0Z" fill="#0d1b39"/>
+     <path d="M0 320L38 331 55 347 82 355 125 376H0ZM402 303L336 329 291 353 264 362 230 376H402Z" fill="#050a1a"/>
+     <g stroke="#dcefff" stroke-width="1.3" stroke-linecap="round" opacity=".7"><path d="M39 76h.1m50-22h.1m249-13h.1M218 78h.1M160 66h.1M281 89h.1M54 159h.1M249 175h.1"/></g>
+    </svg>
+    <div class="apps">
+     <div><svg class="app" viewBox="0 0 64 64">
+      <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1285ed"/><stop offset="1" stop-color="#61ccff"/></linearGradient></defs>
+      <rect width="64" height="64" fill="url(#sky)"/><circle cx="24" cy="24" r="12" fill="#ffcf36"/>
+      <path d="M19 48a9 9 0 0 1 0-18 13 13 0 0 1 25-2 10 10 0 1 1 0 20Z" fill="#f8fcff" opacity=".94"/>
+     </svg>Tiempo</div>
+     <div><svg class="app" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="#15151b"/><circle cx="32" cy="32" r="27" fill="#fff"/>
+      <circle cx="32" cy="32" r="24" stroke-width="2" stroke="#8e8e92" fill="none" stroke-dasharray="1 1.513"/>
+      <path d="M19 23L32 32 45 14" stroke="#15151b" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M32 25V54" stroke="#ff8221" stroke-width="1.2"/><circle cx="32" cy="32" r="2.3" fill="#ff8221"/>
+     </svg>Reloj</div>
+     <div><svg class="app" viewBox="0 0 64 64">
+      <rect width="64" height="64" fill="#fafcff"/><path d="M0 0H64V18H0Z" fill="#ffcc3c"/><path d="M0 20H64" stroke="#e5e7ec" stroke-dasharray="2 1"/>
+      <path d="M0 30H64M0 41H64M0 52H64" stroke="#cdd3df" stroke-width=".65"/>
+     </svg>Notas</div>
+     <div><svg class="app" viewBox="0 0 64 64">
+      <defs><linearGradient id="folder" x2="0" y2="1"><stop stop-color="#50caff"/><stop offset="1" stop-color="#097ef0"/></linearGradient></defs>
+      <rect width="64" height="64" fill="white"/><path d="M9 22Q9 16 14 16H26L32 21H49Q55 21 55 27V45H9Z" fill="#1386e5"/><rect x="12" y="24" width="40" height="16" rx="3" fill="white"/><rect x="8" y="27" width="48" height="23" rx="5" fill="url(#folder)"/>
+     </svg>Archivos</div>
+    </div>
+    <div class="dots"><i></i><i></i><i></i></div>
+    <div class="dock">
+     <div class="glass"></div>
+     <div class="coat" id="coat"><div class="field"></div><div class="lamp"></div><div class="streak"></div><div class="rim" id="rim"></div></div>
+     <div class="icons">
+      <svg class="app" viewBox="0 0 64 64">
+       <defs><linearGradient id="lime" x2="0" y2="1"><stop stop-color="#62f884"/><stop offset="1" stop-color="#13b93e"/></linearGradient></defs>
+       <rect width="64" height="64" fill="url(#lime)"/>
+       <path d="M19 11C7 14 11 27 21 39S48 59 53 46Q55 43 51 40L43 36Q41 35 39 38L36 41Q26 36 23 28L27 25Q29 23 27 20L23 13Q22 11 19 11Z" fill="#fff"/>
+      </svg>
+      <svg class="app" viewBox="0 0 64 64">
+       <defs><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#1ee0f4"/><stop offset="1" stop-color="#1957ec"/></linearGradient></defs>
+       <rect width="64" height="64" fill="white"/><circle cx="32" cy="32" r="27" fill="url(#sea)"/>
+       <circle cx="32" cy="32" r="24.5" fill="none" stroke="white" stroke-width="2.6" stroke-dasharray="1 1.567"/>
+       <path d="M13 51L28 28 51 13 36 36Z" fill="#f6fbff"/><path d="M28 28L51 13 36 36Z" fill="#ff4335"/><path d="M13 51L51 13 36 36Z" fill="#0b3161" opacity=".23"/>
+      </svg>
+      <svg class="app" viewBox="0 0 64 64">
+       <rect width="64" height="64" fill="url(#lime)"/>
+       <path d="M32 11C19 11 9 20 9 31Q9 41 19 47L15 54Q24 53 28 50C42 52 55 43 55 31 55 20 45 11 32 11Z" fill="#fff"/>
+      </svg>
+      <svg class="app" viewBox="0 0 64 64">
+       <defs><linearGradient id="pink" x2=".2" y2="1"><stop stop-color="#ff695d"/><stop offset="1" stop-color="#ea1654"/></linearGradient></defs>
+       <rect width="64" height="64" fill="url(#pink)"/>
+       <path d="M47 10Q50 9 50 13V41C50 47 46 50 40 50 31 50 32 39 40 38L45 37V20L28 24V46C28 54 11 58 12 49Q12 43 23 42V18Q23 15 26 15Z" fill="#fff"/>
+      </svg>
+     </div>
+    </div>
+   </div></div>
+  </div>
+  <button id="replay" class="replay">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" aria-hidden="true"><path d="M2.6 3.1v5.4H8M3.1 7.6A7.3 7.3 0 1 1 4 14"/></svg>
+    <span>Repetir reflejo</span>
+  </button>
+  <p id="hint" role="status">Los cambios de esta vista previa solo se ven aquí.</p>
+ </section>
+ <section class="controls" aria-label="Personalizar el Dock de ejemplo">
+   <div>
+    <div class="line" id="tone-label">Acabado</div>
+    <div class="choices" role="group" aria-labelledby="tone-label">
+      <button data-tone="0" aria-pressed="true"><i></i>Ónix</button>
+      <button data-tone="1" aria-pressed="false"><i></i>Glaciar</button>
+      <button data-tone="2" aria-pressed="false"><i></i>Aurora</button>
+    </div>
+   </div>
+   <div class="range">
+    <div class="line"><label for="strength">Intensidad</label><output for="strength" id="level">85 %</output></div>
+    <input type="range" min="30" max="100" value="85" step="5" id="strength">
+   </div>
+   <div id="movement">
+    <div class="line" id="mode-label">Reflejo</div>
+    <div class="segments" role="group" aria-labelledby="mode-label">
+      <button data-mode="once" aria-pressed="true">Al aparecer</button>
+      <button data-mode="loop" aria-pressed="false">Continuo</button>
+      <button data-mode="off" aria-pressed="false">Fijo</button>
+    </div>
+   </div>
+   <div class="range" id="speed-row">
+    <div class="line"><label for="speed">Duración (s)</label><output for="speed" id="time">2 s</output></div>
+    <input type="range" min="1" max="4" value="2" step=".25" id="speed">
+   </div>
+   <label class="line switch-row">Borde de luz <input type="checkbox" id="border" checked role="switch"></label>
+   <label class="line switch-row">Reducir movimiento <input type="checkbox" id="reduced" role="switch"></label>
+ </section>
+</main>
+<footer>
+  <div><strong>Eagle Dock 0.1.0 · Experimental</strong><br>En JinSB, actualiza la fuente en Sources y busca Eagle Dock en Tweaks.</div>
+  <a href="../">Ver Eagle Island ↗</a>
+</footer>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement, coat = $('coat');
+  const os = matchMedia('(prefers-reduced-motion: reduce)');
+  let mode = 'once';
+  function press(group, selected) {
+    document.querySelectorAll(group).forEach(b => b.setAttribute('aria-pressed', String(b === selected)));
+  }
+  function replay() {
+    coat.classList.remove('run', 'loop');
+    const reduced = $('reduced').checked;
+    const fixed = reduced || mode === 'off';
+    $('movement').classList.toggle('muted', reduced);
+    document.querySelectorAll('[data-mode]').forEach(b => b.disabled = reduced);
+    $('speed-row').classList.toggle('muted', fixed);
+    $('speed').disabled = fixed;
+    $('replay').disabled = fixed || coat.hidden;
+    $('replay').querySelector('span').textContent = coat.hidden ? 'Dock original' : fixed ? 'Reflejo fijo' : 'Repetir reflejo';
+    $('replay').querySelector('svg').style.display = $('replay').disabled ? 'none' : '';
+    $('hint').textContent = coat.hidden ? 'Elige Eagle para ver el acabado con tus ajustes.' :
+      os.matches && reduced ? 'Puedes desactivar Reducir movimiento para probar el reflejo.' : 'Los cambios de esta vista previa solo se ven aquí.';
+    if ($('replay').disabled) return;
+    void coat.offsetWidth;
+    coat.classList.toggle('loop', mode === 'loop');
+    coat.classList.add('run');
+  }
+  $('reduced').checked = os.matches;
+  function show(yes = true) {
+    press('[data-on]', document.querySelector(yes ? '[data-on="1"]' : '[data-on="0"]'));
+    coat.hidden = !yes;
+    replay();
+  }
+  document.querySelectorAll('[data-on]').forEach(b => b.onclick = () => show(b.dataset.on === '1'));
+  document.querySelectorAll('[data-tone]').forEach(b => b.onclick = () => {
+    press('[data-tone]', b);
+    root.dataset.tint = b.dataset.tone;
+    show();
+  });
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
+    press('[data-mode]', b);
+    mode = b.dataset.mode;
+    show();
+  });
+  function slider(id, prop, label, unit, scale) {
+    const input = $(id);
+    function update() {
+      const n = Number(input.value);
+      input.style.setProperty('--p', (n - input.min) * 100 / (input.max - input.min) + '%');
+      root.style.setProperty(prop, n * scale + (unit === 's' ? unit : ''));
+      const value = n.toLocaleString('es', {maximumFractionDigits:2}) + ' ' + unit;
+      $(label).textContent = value;
+      input.setAttribute('aria-valuetext',value);
+    }
+    update();
+    input.oninput = () => {update(); if (coat.hidden) show();};
+    input.onchange = () => show();
+  }
+  slider('strength', '--strength', 'level', '%', .01);
+  slider('speed', '--time', 'time', 's', 1);
+  $('border').onchange = () => {$('rim').hidden = !$('border').checked; show();};
+  $('reduced').onchange = () => {show();};
+  os.addEventListener('change', () => {$('reduced').checked = os.matches;replay();});
+  $('replay').onclick = replay;
+  show();
+})();
+</script>
+</body>
+</html>

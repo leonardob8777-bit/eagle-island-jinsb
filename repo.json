@@ -1,6 +1,6 @@
 {
   "name": "Eagle Island",
-  "description": "Eagle Island 0.2.5 · Degradado y bordes sincronizados en Eagle. Desactiva el paquete y cierra JinSB antes de actualizar.",
+  "description": "Eagle Island 0.2.5 y Eagle Dock 0.1.0 · Dos efectos independientes para JinSB. Instala solo los que quieras usar.",
   "packages": [
     {
       "id": "com.leonardobaptiste.eagleisland",
@@ -12,6 +12,17 @@
       "only": "bar",
       "file": "packages/com.leonardobaptiste.eagleisland-0.2.5.json",
       "sha256": "6f85287a678b6a38bb0cf568c66cc13dc4c70eafb4e097473bf75c90bb87331d"
+    },
+    {
+      "id": "com.leonardobaptiste.eagledock",
+      "name": "Eagle Dock",
+      "version": "0.1.0",
+      "author": "Leonardo Baptiste",
+      "description": "Cristal ahumado con luz difusa y un reflejo que cruza por detrás de los iconos. Tres acabados para el Dock del iPhone.",
+      "section": "Dock",
+      "only": "bar",
+      "file": "packages/com.leonardobaptiste.eagledock-0.1.0.json",
+      "sha256": "6022b0999e531b69451001fd34eea6777ce69a54ae999582c056a1d21f689139"
     }
   ]
 }

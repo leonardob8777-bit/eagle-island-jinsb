@@ -1,0 +1,59 @@
+{
+  "id": "com.leonardobaptiste.eagledock",
+  "name": "Eagle Dock",
+  "version": "0.1.0",
+  "author": "Leonardo Baptiste",
+  "description": "Cristal ahumado con luz difusa y un reflejo que cruza por detrás de los iconos. Tres acabados para el Dock del iPhone.",
+  "section": "Dock",
+  "only": "bar",
+  "prefs": [
+    {
+      "key": "tone",
+      "title": "Acabado",
+      "kind": "choice",
+      "default": "Ónix",
+      "options": ["Ónix", "Glaciar", "Aurora"]
+    },
+    {
+      "key": "intensity",
+      "title": "Intensidad",
+      "kind": "slider",
+      "default": 85,
+      "min": 30,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "motion",
+      "title": "Reflejo",
+      "kind": "choice",
+      "default": "Al aparecer",
+      "options": ["Al aparecer", "Continuo", "Fijo"]
+    },
+    {
+      "key": "duration",
+      "title": "Duración (s)",
+      "kind": "slider",
+      "default": 2,
+      "min": 1,
+      "max": 4,
+      "step": 0.25
+    },
+    {
+      "key": "rim",
+      "title": "Borde de luz",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "reduceMotion",
+      "title": "Reducir movimiento",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Al aparecer reproduce el reflejo una vez al activar el tema o al volver a montarse el Dock. Fijo conserva la luz sin barrido. Experimental para el Dock estándar del iPhone."
+    }
+  ]
+}

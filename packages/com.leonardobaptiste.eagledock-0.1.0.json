@@ -1,0 +1,68 @@
+{
+  "id": "com.leonardobaptiste.eagledock",
+  "name": "Eagle Dock",
+  "version": "0.1.0",
+  "author": "Leonardo Baptiste",
+  "description": "Cristal ahumado con luz difusa y un reflejo que cruza por detrás de los iconos. Tres acabados para el Dock del iPhone.",
+  "section": "Dock",
+  "only": "bar",
+  "prefs": [
+    {
+      "key": "tone",
+      "title": "Acabado",
+      "kind": "choice",
+      "default": "Ónix",
+      "options": [
+        "Ónix",
+        "Glaciar",
+        "Aurora"
+      ]
+    },
+    {
+      "key": "intensity",
+      "title": "Intensidad",
+      "kind": "slider",
+      "default": 85,
+      "min": 30,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "motion",
+      "title": "Reflejo",
+      "kind": "choice",
+      "default": "Al aparecer",
+      "options": [
+        "Al aparecer",
+        "Continuo",
+        "Fijo"
+      ]
+    },
+    {
+      "key": "duration",
+      "title": "Duración (s)",
+      "kind": "slider",
+      "default": 2,
+      "min": 1,
+      "max": 4,
+      "step": 0.25
+    },
+    {
+      "key": "rim",
+      "title": "Borde de luz",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "reduceMotion",
+      "title": "Reducir movimiento",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Al aparecer reproduce el reflejo una vez al activar el tema o al volver a montarse el Dock. Fijo conserva la luz sin barrido. Experimental para el Dock estándar del iPhone."
+    }
+  ],
+  "script": "// SPDX-License-Identifier: MIT\n// Eagle Dock 0.1.0 · JinSB visual theme for the standard iPhone Dock.\n// One clipped decorative layer, below the icon list. No UIView changes.\n(() => {\n  \"use strict\";\n  const ID = \"com.leonardobaptiste.eagledock\";\n  const SCALE = Math.max(1, Math.min(4, Number(device.scale) || 3));\n  const palettes = {\n    \"Ónix\":    [0xB9C5D3, 0x343944, 0x11131A, 0x0B0D11, 0x484E5B, 0xD9EBFF],\n    \"Glaciar\": [0xCBFDFF, 0x29748E, 0x0B3047, 0x0C1930, 0x20728B, 0x51E4FF],\n    \"Aurora\":  [0xF3CBFF, 0x7048A1, 0x301E52, 0x0F183C, 0x294472, 0xAB85FF]\n  };\n  let enabled = true, ready = false, paused = false, busy = false, pending = null;\n  let Dock, List, Layer, Gradient, Color, Value, Transaction, Animation, Timing;\n  let settings, art = null, current = null;\n  const colors = new Map();\n\n  function number(key, fallback, low, high) {\n    const raw = pref(key);\n    const n = raw == null ? fallback : Number(raw);\n    return Number.isFinite(n) ? Math.max(low, Math.min(high, n)) : fallback;\n  }\n  function preferences() {\n    const tone = pref(\"tone\"), motion = pref(\"motion\");\n    return {\n      tone: Object.prototype.hasOwnProperty.call(palettes, tone) ? tone : \"Ónix\",\n      intensity: number(\"intensity\", 85, 30, 100) / 100,\n      motion: motion === \"Continuo\" || motion === \"Fijo\" ? motion : \"Al aparecer\",\n      duration: number(\"duration\", 2, 1, 4),\n      rim: pref(\"rim\") !== false,\n      reduce: pref(\"reduceMotion\") === true\n    };\n  }\n  function same(a, b) { return !!a && !!b && a.isEqual_(b); }\n  function rect(b) { return Array.isArray(b) && b.length === 4 && b.every(Number.isFinite); }\n  function directList(parent) {\n    const children = parent.subviews();\n    if (!Array.isArray(children) || children.length > 24) return null;\n    const matches = children.filter(v => v.isKindOfClass_(List));\n    return matches.length === 1 ? matches[0] : null;\n  }\n  function geometry(dock) {\n    if (!dock || !dock.isKindOfClass_(Dock) || !dock.window() ||\n        !dock.respondsToSelector_(\"backgroundView\")) return null;\n    const bg = dock.backgroundView();\n    if (!bg || !same(bg.superview(), dock) || bg.isHidden() || Number(bg.alpha()) <= 0.01) return null;\n    const db = dock.bounds(), frame = bg.frame(), b = bg.bounds();\n    if (![db, frame, b].every(rect)) return null;\n    const [x, y, w, h] = frame;\n    if (w < 160 || w > 620 || h < 44 || h > 170 || w < 1.7 * h ||\n        db[2] < 160 || db[2] > 680 || db[3] < 44 || db[3] > 230 ||\n        x < db[0] - 4 || x + w > db[0] + db[2] + 4 ||\n        y < db[1] - 16 || y + h > db[1] + db[3] + 16 ||\n        Math.abs(b[2] - w) > 0.5 || Math.abs(b[3] - h) > 0.5) return null;\n    const material = bg.layer();\n    const radius = Number(material.cornerRadius());\n    if (!Number.isFinite(radius) || radius < 6 || radius > h / 2 + 0.5) return null;\n    const curve = material.respondsToSelector_(\"cornerCurve\") ? material.cornerCurve() : null;\n    let list = dock.respondsToSelector_(\"dockListView\") ? dock.dockListView() : null;\n    if (!list) list = directList(bg) || directList(dock);\n    if (!list || !list.isKindOfClass_(List)) return null;\n    const parent = list.superview();\n    const nested = same(parent, bg);\n    if (!nested && !same(parent, dock)) return null;\n    const host = parent.layer(), icons = list.layer();\n    if (!same(icons.superlayer(), host)) return null;\n    const z = Number(icons.zPosition());\n    if (!Number.isFinite(z)) return null;\n    let misplaced = false;\n    if (!nested || art) {\n      // UIKit can reorder existing siblings without replacing either object.\n      // Check the actual compositing order, including our own glass.\n      const layers = host.sublayers();\n      if (!Array.isArray(layers) || layers.length > 48) return null;\n      const front = layers.findIndex(l => same(l, icons));\n      if (front < 0) return null;\n      const owned = art ? layers.findIndex(l => same(l, art.glass)) : -1;\n      misplaced = owned < 0 || owned >= front;\n      if (!nested) {\n        const back = layers.findIndex(l => same(l, material));\n        const mz = Number(material.zPosition());\n        if (back < 0 || !Number.isFinite(mz) || mz > z || (mz === z && back >= front)) return null;\n        if (mz === z && owned <= back) misplaced = true;\n      }\n    }\n    return { dock, host, icons, z, misplaced, box: nested ? b : frame,\n      radius: Math.min(radius, h / 2), curve: curve === \"circular\" ? \"circular\" : \"continuous\" };\n  }\n  function transaction(fn) {\n    Transaction.begin();\n    try { Transaction.setDisableActions_(true); fn(); }\n    finally { Transaction.commit(); }\n  }\n  function gradient(name, start, end, locations) {\n    const g = Gradient.layer();\n    g.setName_(ID + \".\" + name);\n    g.setContentsScale_(SCALE);\n    g.setStartPoint_(start); g.setEndPoint_(end);\n    g.setLocations_(locations);\n    return g;\n  }\n  // CAGradientLayer expects objects in the colors array. Convert on a\n  // detached swatch, never by passing a numeric pointer inside the array.\n  function stops(tone) {\n    if (colors.has(tone)) return colors.get(tone);\n    const palette = palettes[tone], swatch = Layer.layer();\n    function rgba(rgb, a) {\n      const c = Color.colorWithRed_green_blue_alpha_(\n        ((rgb >> 16) & 255) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255, a);\n      swatch.setBackgroundColor_(c.CGColor());\n      const v = swatch.valueForKey_(\"backgroundColor\");\n      if (!v || typeof v !== \"object\" || v.isKindOfClass_(Value)) throw Error(\"Color incompatible\");\n      return v;\n    }\n    const result = {\n      tint: [0.68, 0.83, 0.91, 0.91, 0.82].map((a, i) => rgba(palette[i], a)),\n      lamp: [0.65, 0.24, 0].map(a => rgba(palette[5], a)),\n      glint: [0, 0.055, 0.31, 0.18, 0.04, 0].map(a => rgba(0xffffff, a))\n    };\n    colors.set(tone, result);\n    return result;\n  }\n  function createArt() {\n    const glass = Layer.layer();\n    glass.setName_(ID + \".glass\");\n    glass.setContentsScale_(SCALE);\n    glass.setMasksToBounds_(true);\n    const tint = gradient(\"tint\", [0, 0], [1, 1], [0, 0.22, 0.55, 0.84, 1]);\n    const lamp = gradient(\"lamp\", [0.72, 1.12], [1.17, 1.89], [0, 0.45, 1]);\n    lamp.setType_(\"radial\");\n    // Both vertical edges always fall beyond the transparent stops, even\n    // at the diagonal's extreme corners. Never show a moving rectangle.\n    const glint = gradient(\"glint\", [0.20, 0.41], [0.80, 0.59], [0, 0.32, 0.48, 0.56, 0.75, 1]);\n    for (const child of [tint, lamp, glint]) glass.addSublayer_(child);\n    const white = Color.colorWithRed_green_blue_alpha_(1, 1, 1, 0.48);\n    glass.setBorderColor_(white.CGColor());\n    whenGone(glass, \"removeFromSuperlayer\", 0);\n    return { glass, tint, lamp, glint };\n  }\n  function sweep(w) {\n    art.glint.removeAllAnimations();\n    if (settings.reduce || settings.motion === \"Fijo\") return;\n    const a = Animation.animationWithKeyPath_(\"position.x\");\n    a.setFromValue_(-0.34 * w);\n    a.setToValue_(1.34 * w);\n    a.setDuration_(settings.duration);\n    a.setRepeatCount_(settings.motion === \"Continuo\" ? 1000000 : 0);\n    a.setTimingFunction_(Timing.functionWithName_(\"easeInEaseOut\"));\n    art.glint.addAnimation_forKey_(a, ID + \".sweep\");\n  }\n  function detach() {\n    pending = null; current = null;\n    if (!art) return;\n    try { art.glint.removeAllAnimations(); }\n    finally { art.glass.removeFromSuperlayer(); }\n  }\n  function paint(g, appeared) {\n    const relocate = !current || g.misplaced || !same(current.host, g.host) || !same(current.icons, g.icons)\n      || !same(art.glass.superlayer(), g.host);\n    const changed = relocate || g.radius !== current.radius || g.curve !== current.curve ||\n      g.z !== current.z || g.box.some((v, i) => Math.abs(v - current.box[i]) > 0.5 / SCALE);\n    const restyle = !current || current.style !== settings;\n    if (!changed && !restyle && !appeared) return;\n    const palette = stops(settings.tone);\n    transaction(() => {\n      if (!art) art = createArt();\n      const { glass, tint, lamp, glint } = art;\n      const w = g.box[2], h = g.box[3];\n      if (changed) {\n        glass.setFrame_(g.box);\n        glass.setZPosition_(g.z);\n        glass.setCornerRadius_(g.radius);\n        if (glass.respondsToSelector_(\"setCornerCurve:\")) glass.setCornerCurve_(g.curve);\n        tint.setFrame_([0, 0, w, h]);\n        lamp.setFrame_([0, 0, w, h]);\n        // The glint rests completely outside the clipping rectangle.\n        glint.setFrame_([w, 0, 0.68 * w, h]);\n      }\n      if (restyle) {\n        glass.setOpacity_(settings.intensity);\n        glass.setBorderWidth_(settings.rim ? 1.15 : 0);\n        tint.setColors_(palette.tint);\n        lamp.setColors_(palette.lamp);\n        glint.setColors_(palette.glint);\n      }\n      if (relocate) {\n        if (glass.superlayer()) glass.removeFromSuperlayer();\n        g.host.insertSublayer_below_(glass, g.icons);\n      }\n      sweep(w);\n      current = { ...g, style: settings };\n    });\n  }\n  function safely(fn) {\n    if (busy || paused || !enabled) return;\n    busy = true;\n    try { fn(); }\n    catch (e) {\n      paused = true;\n      try { detach(); } catch (_) {}\n      log(\"Eagle Dock pausado. Se conserva el Dock de iOS.\", String(e));\n    } finally { busy = false; }\n  }\n  function refresh() {\n    const docks = views(\"SBDockView\");\n    for (const dock of docks) {\n      const g = geometry(dock);\n      if (g) { paint(g, false); return; }\n    }\n    if (current) detach();\n  }\n  // Coalesce native layout events. The callback never edits a view, calls\n  // the original exactly once, and defers all inspection until it returns.\n  function observe(dock, original, appeared) {\n    const answer = original();\n    if (!enabled || busy || paused) return answer;\n    if (pending) {\n      pending.dock = dock;\n      pending.appeared = pending.appeared || appeared;\n      pending.rescan = true;\n      return answer;\n    }\n    const job = { dock, appeared, rescan: false };\n    pending = job;\n    after(0.02, () => {\n      if (!enabled || paused || pending !== job) return;\n      pending = null;\n      safely(() => {\n        const g = geometry(job.dock);\n        if (g) paint(g, job.appeared);\n        else if (job.rescan) refresh();\n        else if (current && same(current.dock, job.dock)) detach();\n      });\n    });\n    return answer;\n  }\n  function start() {\n    if (device.duo) return;\n    if (!ready) {\n      Dock = cls(\"SBDockView\"); List = cls(\"SBDockIconListView\");\n      Layer = cls(\"CALayer\"); Gradient = cls(\"CAGradientLayer\");\n      Color = cls(\"UIColor\"); Value = cls(\"NSValue\");\n      Animation = cls(\"CABasicAnimation\"); Timing = cls(\"CAMediaTimingFunction\");\n      Transaction = cls(\"CATransaction\");\n      if (![Dock, List, Layer, Gradient, Color, Value, Animation, Timing, Transaction].every(Boolean)) {\n        log(\"Eagle Dock requiere un Dock estándar compatible.\");\n        return;\n      }\n      ready = true;\n      hook(\"SBDockView\", \"layoutSubviews\", (self, orig) => observe(self, orig, false));\n      hook(\"SBDockView\", \"didMoveToWindow\", (self, orig) => observe(self, orig, true));\n    }\n    settings = preferences();\n    refresh();\n    if (!current) log(\"Eagle Dock en espera de un fondo y una lista de iconos compatibles.\");\n  }\n  onSwitch(on => {\n    enabled = !!on;\n    if (!enabled) {\n      try { detach(); } catch (e) { log(\"Eagle Dock: retirada incompleta.\", String(e)); }\n    } else { paused = false; safely(start); }\n  });\n  onPrefs(() => safely(() => { pending = null; start(); }));\n  safely(start);\n})();\n"
+}

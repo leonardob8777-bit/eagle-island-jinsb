@@ -1,8 +1,24 @@
+# Eagle para JinSB
+
+[Fuente de JinSB](https://leonardob8777-bit.github.io/eagle-island-jinsb/repo.json) · [Simular el Dock](https://leonardob8777-bit.github.io/eagle-island-jinsb/dock/) · [Simular la isla](https://leonardob8777-bit.github.io/eagle-island-jinsb/)
+
+## Eagle Dock 0.1.0 · Experimental
+
+Cristal ahumado y un reflejo diagonal que cruza la base por detrás de los iconos. El acabado se superpone al material del Dock del iPhone. Los iconos y el fondo original conservan su orden y sus controles.
+
+1. En **Sources**, actualiza la fuente que aparece como **Eagle Island**. Si aún no la tienes, añade el enlace de arriba.
+2. Instala **Eagle Dock 0.1.0** y actívalo en **Tweaks → Eagle Dock**. Eagle Island es independiente y puede quedarse como está.
+3. Elige **Ónix** para combinar el grafito con luz blanca, **Glaciar** para usar azul hielo o **Aurora** para violeta e índigo.
+
+Por defecto el reflejo recorre el Dock una vez en dos segundos al activar el tema o al volver a montarse el Dock. Volver al inicio puede reutilizar el mismo Dock sin repetir el reflejo. El modo **Continuo** repite el recorrido y **Fijo** mantiene la luz sin movimiento. También puedes ajustar la intensidad, la duración y el borde. Para volver al aspecto de iOS, desactiva Eagle Dock.
+
+Esta primera versión está pensada para el Dock estándar del iPhone. Si no se reconocen el fondo, sus dimensiones o la lista de iconos, el tema se omite. Los ensayos con vistas simuladas no acreditan el resultado físico. El Dock flotante de iPad y iPhone Duo queda fuera del alcance de esta versión.
+
+---
+
 # Eagle Island para JinSB · 0.2.5 experimental
 
 En el estilo **Eagle**, el fondo, el degradado y la luz comparten el recorte de la cápsula. Al abrir o cerrar una actividad, el tema usa los tiempos de la animación de tamaño y de las esquinas que ofrece iOS. Así puede acompañar la isla entre las actualizaciones de JinSB.
-
-[Probar la simulación interactiva](https://leonardob8777-bit.github.io/eagle-island-jinsb/) · [Fuente de JinSB](https://leonardob8777-bit.github.io/eagle-island-jinsb/repo.json)
 
 ## Instalación y actualización
 
@@ -28,6 +44,6 @@ El efecto solo añade capas decorativas y excluye el contenedor de contenido que
 
 ## Código y licencia
 
-En la fuente pública, `src/tweak.js` y `src/package.json` contienen el script y los ajustes. El manifiesto `repo.json` publica la ruta y la suma SHA-256 del paquete instalable.
+En el repositorio público, `src/EagleDock/` contiene el código de Eagle Dock y `src/` conserva el de Eagle Island en su ubicación original. El manifiesto `repo.json` indica la ruta y la suma SHA-256 de cada paquete.
 
 Licencia MIT. Inspiración visual de Eagle. [API y formato de fuentes de JinSB](https://github.com/34306/jinsb/tree/412cb4508ddd82abb99db8c778d252a7b5ac9e65/source_template).
