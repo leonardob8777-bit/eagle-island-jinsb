@@ -1,17 +1,17 @@
 {
   "name": "Eagle Island",
-  "description": "Un halo inspirado en Eagle que acompaña los cambios de la Isla Dinámica.",
+  "description": "Eagle Island 0.2.1 · Actualización experimental de estabilidad. Desactiva 0.2.0 y cierra JinSB antes de actualizar.",
   "packages": [
     {
       "id": "com.leonardobaptiste.eagleisland",
       "name": "Eagle Island",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": "Leonardo Baptiste",
-      "description": "Tema de color completo con borde grueso permanente, seguimiento directo y superficies separadas para actividades pequeñas. Experimental.",
+      "description": "Corrección experimental para los cierres al iniciar o expandir actividades. Usa capas gráficas y deja intactas las vistas de iOS. El diseño empieza apagado.",
       "section": "Dynamic Island",
       "only": "bar",
-      "file": "packages/com.leonardobaptiste.eagleisland-0.2.0.json",
-      "sha256": "6d90c9c1f37648c53d66a05062673b56b1cf22a698962395756afd3150b5b452"
+      "file": "packages/com.leonardobaptiste.eagleisland-0.2.1.json",
+      "sha256": "d7145614eafc07f42dfc8309d3aa510c362475284d69f5d772e483933901dccf"
     }
   ]
 }

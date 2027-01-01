@@ -1,12 +1,22 @@
 {
   "id": "com.leonardobaptiste.eagleisland",
   "name": "Eagle Island",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Leonardo Baptiste",
   "section": "Dynamic Island",
   "only": "bar",
-  "description": "Tema de color completo con borde grueso permanente, seguimiento directo y superficies separadas para actividades pequeñas. Experimental.",
+  "description": "Corrección experimental para los cierres al iniciar o expandir actividades. Usa capas gráficas y deja intactas las vistas de iOS. El diseño empieza apagado.",
   "prefs": [
+    {
+      "key": "enableTheme",
+      "title": "Activar diseño 0.2.1",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Si usabas 0.2.0, desactiva el paquete y cierra JinSB por completo antes de actualizar. El nuevo diseño es experimental y se activa por separado."
+    },
     {
       "key": "fill",
       "title": "Color completo",
@@ -95,15 +105,7 @@
     },
     {
       "kind": "note",
-      "title": "El fondo colorea la superficie de la isla manteniendo los elementos nativos por encima. Los recortes físicos de cámara y sensores continúan negros."
-    },
-    {
-      "kind": "note",
-      "title": "El tamaño sigue los cambios de iOS sin una animación extra de retardo. El ciclo solo controla el brillo y la órbita."
-    },
-    {
-      "kind": "note",
-      "title": "Tras actualizar desde 0.1.0, cierra JinSB por completo, vuelve a abrirlo y restablece su sesión para cargar el código nuevo."
+      "title": "La cámara y los sensores físicos siguen negros. Si no hay una superficie compatible, la isla conserva el aspecto de iOS."
     }
   ]
 }

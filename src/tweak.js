@@ -1,36 +1,50 @@
 // SPDX-License-Identifier: MIT
-// Eagle Island 0.2.0 — original UI code for jinsb's documented script API.
-// Filled backing below native content; native-sized views, no delayed path morph.
+// Eagle Island 0.2.1 — decorative Core Animation layers only.
+// The native single-content container must never acquire a second UIView.
 (() => {
   "use strict";
   const ID = "com.leonardobaptiste.eagleisland";
-  const MAX_SURFACES = 8;
+  const MAX_SURFACES = 8, MAX_PENDING = 16;
   const NAMES = [
     "SBSystemApertureBackgroundView", "_SBSystemApertureBackgroundView",
-    "SBSystemApertureContainerViewContentView", "_SBSystemApertureContainerViewContentView",
     "SBSystemApertureContainerView", "_SBSystemApertureContainerView"
   ];
-  const View = cls("UIView"), Color = cls("UIColor"), Shape = cls("CAShapeLayer");
-  const Bezier = cls("UIBezierPath"), Animation = cls("CABasicAnimation");
-  const Timing = cls("CAMediaTimingFunction"), Transaction = cls("CATransaction");
-  const Window = cls("SBSystemApertureWindow");
-  const names = NAMES.filter(name => !!cls(name));
-  if (!View || !Color || !Shape || !Bezier || !Animation || !Timing ||
-      !Transaction || !Window || !names.length) {
-    log("Eagle Island 0.2: no hay una superficie compatible; no se aplicó el tema.");
-    return;
-  }
-  const colors = {
-    Cian: Color.colorWithRed_green_blue_alpha_(0.10, 0.78, 1, 1),
-    Violeta: Color.colorWithRed_green_blue_alpha_(0.62, 0.25, 1, 1),
-    Rosa: Color.colorWithRed_green_blue_alpha_(1, 0.16, 0.62, 1),
-    Verde: Color.colorWithRed_green_blue_alpha_(0.42, 1, 0.24, 1),
-    Blanco: Color.whiteColor()
-  };
-  const clear = Color.clearColor();
+  const EXCLUDED = [
+    "SBSystemApertureContainerViewContentView", "_SBSystemApertureContainerViewContentView"
+  ];
   const records = [], hookedNames = [];
   let enabled = true, busy = false, faulted = false, revision = 0, warnedLimit = false;
-  let settings;
+  let initialized = false, rendering = false, pending = null;
+  let Layer, Shape, Bezier, Animation, Timing, Transaction, Window, excluded, colors, clear, settings;
+
+  function initialize() {
+    if (initialized) return hookedNames.length > 0;
+    Layer = cls("CALayer");
+    Shape = cls("CAShapeLayer");
+    Bezier = cls("UIBezierPath");
+    Animation = cls("CABasicAnimation");
+    Timing = cls("CAMediaTimingFunction");
+    Transaction = cls("CATransaction");
+    Window = cls("SBSystemApertureWindow");
+    const Color = cls("UIColor");
+    if (!Layer || !Color || !Shape || !Bezier || !Animation || !Timing || !Transaction || !Window) return false;
+    excluded = EXCLUDED.map(name => cls(name)).filter(Boolean);
+    colors = {
+      Cian: Color.colorWithRed_green_blue_alpha_(0.10, 0.78, 1, 1),
+      Violeta: Color.colorWithRed_green_blue_alpha_(0.62, 0.25, 1, 1),
+      Rosa: Color.colorWithRed_green_blue_alpha_(1, 0.16, 0.62, 1),
+      Verde: Color.colorWithRed_green_blue_alpha_(0.42, 1, 0.24, 1),
+      Blanco: Color.whiteColor()
+    };
+    clear = Color.clearColor();
+    initialized = true;
+    for (const name of NAMES) {
+      if (!cls(name) || !hook(name, "layoutSubviews", observe)) continue;
+      hookedNames.push(name);
+      hook(name, "didMoveToWindow", observe);
+    }
+    return hookedNames.length > 0;
+  }
 
   function number(key, fallback, min, max) {
     const raw = pref(key);
@@ -65,13 +79,14 @@
     for (const layer of [record.fillLayer, record.root, record.dots]) {
       try { layer.removeAllAnimations(); } catch (error) { failure = failure || error; }
     }
-    for (const view of [record.background, record.overlay]) {
-      try { view.removeFromSuperview(); } catch (error) { failure = failure || error; }
+    for (const layer of [record.fillLayer, record.root]) {
+      try { layer.removeFromSuperlayer(); } catch (error) { failure = failure || error; }
     }
     record.host = null; record.geometry = null; record.revision = -1;
     if (failure) throw failure;
   }
   function stop() {
+    rendering = false; pending = null;
     for (const record of records) {
       try { detach(record); } catch (error) { log("Eagle Island: retirada:", String(error)); }
     }
@@ -84,20 +99,15 @@
     finally { busy = false; }
   }
   function decorative(suffix) {
-    const view = View.alloc().initWithFrame_([0, 0, 0, 0]);
-    view.setUserInteractionEnabled_(false);
-    view.setAccessibilityElementsHidden_(true);
-    view.setAccessibilityIdentifier_(ID + suffix);
-    view.setBackgroundColor_(clear);
-    view.setAutoresizingMask_(18);
-    whenGone(view, "removeFromSuperview", 0);
-    return view;
+    const layer = Layer.layer();
+    layer.setName_(ID + suffix);
+    whenGone(layer, "removeFromSuperlayer", 0);
+    return layer;
   }
   function makeRecord() {
-    const background = decorative(".fill");
-    const overlay = decorative("");
-    const root = overlay.layer(), fillLayer = background.layer();
-    root.setName_(ID + ".border");
+    const fillLayer = decorative(".fill"), root = decorative(".border");
+    fillLayer.setZPosition_(-1);
+    root.setZPosition_(1);
     root.setMasksToBounds_(false);
     root.setShadowOffset_([0, 0]);
     fillLayer.setMasksToBounds_(true);
@@ -108,7 +118,7 @@
     dots.setLineCap_("round");
     dots.setLineDashPattern_([2, 10]);
     root.addSublayer_(dots);
-    const record = { background, overlay, root, fillLayer, dots, host: null,
+    const record = { root, fillLayer, dots, host: null,
       geometry: null, revision: -1, lastPulse: -Infinity };
     records.push(record);
     return record;
@@ -156,16 +166,15 @@
     clearAnimations(record);
     const color = settings.color.CGColor();
     // Fill is kept below native subviews and never fades with the decorative pulse.
-    record.background.setBackgroundColor_(settings.color);
+    record.fillLayer.setBackgroundColor_(color);
     record.fillLayer.setOpacity_(settings.fillOpacity);
-    record.background.setHidden_(!settings.fill);
+    record.fillLayer.setHidden_(!settings.fill);
     record.root.setOpacity_(settings.intensity);
     record.root.setBorderColor_(color);
     record.root.setBorderWidth_(settings.width);
     record.root.setShadowColor_(color);
     record.root.setShadowOpacity_(0.75);
     record.root.setShadowRadius_(6);
-    record.dots.setStrokeColor_(clear.CGColor());
     record.dots.setLineWidth_(Math.max(2, settings.width * 0.4));
     // White dots remain legible on every filled palette, including cyan/green.
     record.dots.setStrokeColor_(colors.Blanco.CGColor());
@@ -178,21 +187,21 @@
     }
   }
   function pulse(record) {
-    if (settings.reduceMotion) return;
+    if (settings.reduceMotion || settings.ambient) return;
     const now = Date.now();
     if (now - record.lastPulse < 180) return;
     record.lastPulse = now;
     // Neither the full background nor the persistent thick border blinks off.
     numeric(record.root, "shadowRadius", 6, 13, 0.16, 1, true);
-    if (settings.orbit && !settings.ambient) spin(record, false);
+    if (settings.orbit) spin(record, false);
   }
   function setGeometry(record, g) {
     // Keep the border touching the filled capsule at every preference combination.
     const grow = Math.min(settings.growth, settings.width);
     const width = g.width + grow * 2, height = g.height + grow * 2;
-    record.background.setFrame_([g.x, g.y, g.width, g.height]);
+    record.fillLayer.setFrame_([g.x, g.y, g.width, g.height]);
     record.fillLayer.setCornerRadius_(g.radius);
-    record.overlay.setFrame_([g.x - grow, g.y - grow, width, height]);
+    record.root.setFrame_([g.x - grow, g.y - grow, width, height]);
     record.root.setCornerRadius_(g.radius + grow);
     if (record.root.respondsToSelector_("setCornerCurve:")) record.root.setCornerCurve_("continuous");
     if (settings.orbit) {
@@ -202,16 +211,15 @@
       record.dots.setFrame_([0, 0, width, height]);
       record.dots.setPath_(path.CGPath());
     }
-    // Frames/radii are applied immediately. Native host transforms/autoresizing
-    // carry these views: there is no separate geometry interpolation or timer.
     record.geometry = g;
   }
   function update(host) {
-    if (!enabled) return;
+    // A superclass can report an instance of the excluded class. Fail closed
+    // before requesting geometry or adding even a standalone layer to it.
+    if (excluded.some(type => host.isKindOfClass_(type))) return;
     let record = findRecord(host);
     const g = geometry(host);
     if (!g) { if (record) detach(record); return; }
-    prune();
     // Prefer the individual, most-specific compatible surfaces. Sibling circles
     // and capsules remain separate instead of a shared ancestor swallowing them.
     for (const other of records) {
@@ -224,7 +232,8 @@
     for (const other of records) {
       if (other !== record && other.host && host.isDescendantOfView_(other.host)) detach(other);
     }
-    if (!record) {
+    const mounting = !record;
+    if (mounting) {
       record = records.find(item => !item.host);
       if (!record && records.length < MAX_SURFACES) record = makeRecord();
       if (!record) {
@@ -232,44 +241,78 @@
         warnedLimit = true; return;
       }
       record.host = host;
-      // Background replaces the host's own painted backdrop, below native text,
-      // icons and controls. The top overlay contains a border only, never a fill.
-      host.insertSubview_atIndex_(record.background, 0);
-      host.addSubview_(record.overlay);
+      record.lastPulse = -Infinity;
     }
-    host.bringSubviewToFront_(record.overlay);
     const moved = changed(record.geometry, g), restyled = record.revision !== revision;
     if (!moved && !restyled) return;
     transaction(() => {
       if (restyled) applyStyle(record);
       setGeometry(record, g);
-      if (moved) pulse(record);
+      if (mounting) {
+        // Neither layer has a UIView delegate. Never change the number or
+        // ordering of subviews used by iOS to identify native activity content.
+        const surface = host.layer();
+        surface.insertSublayer_atIndex_(record.fillLayer, 0);
+        surface.addSublayer_(record.root);
+      } else if (moved) {
+        pulse(record);
+      }
     });
   }
   function refresh() {
     prune();
     for (const name of hookedNames) for (const host of views(name)) update(host);
   }
-  readSettings();
-  for (const name of names) {
-    if (!hook(name, "layoutSubviews", (self, orig) => {
-      const result = orig(); safely(() => update(self)); return result;
-    })) continue;
-    hookedNames.push(name);
-    hook(name, "didMoveToWindow", (self, orig) => {
-      const result = orig(); safely(() => update(self)); return result;
+  // The native callbacks only forward the original method and queue work.
+  // Multiple layout events share a single task. Its identity invalidates
+  // delayed work across disable, preference changes, failure and re-enable.
+  function observe(self, orig) {
+    const result = orig();
+    if (!rendering || !enabled || faulted || busy) return result;
+    if (pending) {
+      if (pending.hosts.length < MAX_PENDING) pending.hosts.push(self);
+      else pending.rescan = true;
+      return result;
+    }
+    const batch = { hosts: [self], rescan: false };
+    pending = batch;
+    after(0.02, () => {
+      if (pending !== batch || !rendering || !enabled || faulted) return;
+      pending = null;
+      safely(() => {
+        if (batch.rescan) { refresh(); return; }
+        prune();
+        const seen = [];
+        for (const host of batch.hosts) {
+          if (seen.some(other => other.isEqual_(host))) continue;
+          seen.push(host);
+          update(host);
+        }
+      });
     });
+    return result;
   }
-  if (!hookedNames.length) { log("Eagle Island: layout no disponible; tema sin aplicar."); return; }
-  onPrefs(() => safely(() => { readSettings(); refresh(); }));
+  function configure() {
+    pending = null;
+    if (!enabled || pref("enableTheme") !== true) {
+      if (rendering) stop();
+      return;
+    }
+    if (!initialize()) {
+      log("Eagle Island 0.2.1: sin superficie compatible. Se conserva la isla de iOS.");
+      return;
+    }
+    readSettings();
+    rendering = true;
+    refresh();
+    if (!records.some(r => r.host)) log("Eagle Island 0.2.1: en espera de una superficie compatible.");
+  }
+  onPrefs(() => safely(configure));
   onSwitch(on => {
     enabled = !!on;
     if (!enabled) { stop(); return; }
     faulted = false;
-    safely(() => { readSettings(); refresh(); });
+    safely(configure);
   });
-  safely(refresh);
-  if (!faulted) log("Eagle Island 0.2:", records.some(record => !!record.host)
-    ? "tema preparado" : "en espera de una superficie compatible", hookedNames,
-    "· color de la superficie software; sensores físicos negros.");
+  safely(configure);
 })();
