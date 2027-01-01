@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Eagle Island 0.2.4 — decorative Core Animation layers only.
+// Eagle Island 0.2.5 — decorative Core Animation layers only.
 // The native single-content container must never acquire a second UIView.
 (() => {
   "use strict";
@@ -20,7 +20,7 @@
   const records = [], hookedNames = [];
   let enabled = true, busy = false, faulted = false, revision = 0, warnedLimit = false;
   let initialized = false, rendering = false, pending = null;
-  let ink, Gradient, stops, shades;
+  let ink, Gradient, stops, shades, lights;
   let Layer, Shape, Bezier, Animation, Timing, Transaction, Window, excluded, colors, clear, settings;
 
   function initialize() {
@@ -98,6 +98,8 @@
   function detach(record) {
     record.ticket = null;
     record.observed = null;
+    record.sync = null;
+    record.provisional = false;
     record.tracking = false;
     record.probes = 0;
     record.missing = 0;
@@ -127,6 +129,9 @@
   function decorative(suffix) {
     const layer = Layer.layer();
     layer.setName_(ID + suffix);
+    // Origin-anchored children inherit the host's movement. Matching its
+    // bounds animation never requires a separate position animation.
+    layer.setAnchorPoint_([0, 0]);
     layer.setContentsScale_(SCALE);
     whenGone(layer, "removeFromSuperlayer", 0);
     return layer;
@@ -194,14 +199,16 @@
     return Number.isFinite(radius) ? shape(visible.bounds(), radius) : null;
   }
   function diverges(a, b) {
-    return ["x", "y", "width", "height", "rawRadius"].some(k => Math.abs(a[k] - b[k]) > 0.5);
+    const tolerance = settings.eagle ? 0.5 / SCALE : 0.5;
+    return ["x", "y", "width", "height", "rawRadius"].some(k => Math.abs(a[k] - b[k]) > tolerance);
   }
   function scheduleCheck(record) {
     if (record.ticket || record.probes >= TRACK_SAMPLES + TAIL_DELAYS.length) return;
     const ticket = {};
     record.ticket = ticket;
     const n = record.probes++;
-    after(n < TRACK_SAMPLES ? 1 / 45 : TAIL_DELAYS[n - TRACK_SAMPLES], () => {
+    const step = record.sync && !record.provisional ? 1 / 30 : settings.eagle ? 1 / 90 : 1 / 45;
+    after(n < TRACK_SAMPLES ? step : TAIL_DELAYS[n - TRACK_SAMPLES], () => {
       if (record.ticket !== ticket || !record.host || !enabled || !rendering || faulted) return;
       record.ticket = null;
       safely(() => {
@@ -220,7 +227,10 @@
     record.observed = target;
     if (!fromCheck && (jump || !record.ticket)) record.probes = 0;
     if (jump || visible) record.missing = 0;
-    if (visible && diverges(visible, target)) {
+    // A spring may cross its endpoint before it finishes. Keep the copies
+    // until the clock is gone, bounded by the same sampling budget.
+    const finishing = record.sync && record.probes < TRACK_SAMPLES + TAIL_DELAYS.length;
+    if (visible && (finishing || diverges(visible, target))) {
       record.tracking = true;
       return visible;
     }
@@ -277,9 +287,11 @@
         const palette = [1, 0.935, 0.75, 0.525, 0.325, 0.19, 0.105, 0.05, 0.015, 0]
           .map(v => nativeColor(v, 1));
         const shade = [0, 0.1, 0.48, 0.79, 0.89, 0.94].map(alpha => nativeColor(0, alpha));
-        if (palette.concat(shade).every(stop => stop && typeof stop === "object" && !stop.isKindOfClass_(Value))) {
+        const glow = [0.19, 0.12, 0.048, 0.014, 0].map(alpha => nativeColor(1, alpha));
+        if (palette.concat(shade, glow).every(stop => stop && typeof stop === "object" && !stop.isKindOfClass_(Value))) {
           stops = palette;
           shades = shade;
+          lights = glow;
         }
       }
     } catch (_) { stops = null; }
@@ -289,6 +301,7 @@
     if (stops) {
       const gradient = Gradient.layer();
       gradient.setName_(ID + ".gradient");
+      gradient.setAnchorPoint_([0, 0]);
       gradient.setContentsScale_(SCALE);
       gradient.setColors_(stops);
       gradient.setStartPoint_([-0.03, 0.33]);
@@ -299,6 +312,7 @@
       // This shading stays below all of the native artwork and labels.
       const shade = Gradient.layer();
       shade.setName_(ID + ".shade");
+      shade.setAnchorPoint_([0, 0]);
       shade.setContentsScale_(SCALE);
       shade.setColors_(shades);
       shade.setLocations_([0, 0.28, 0.43, 0.54, 0.68, 1]);
@@ -306,7 +320,22 @@
       shade.setEndPoint_([0.5, 1]);
       record.fillLayer.addSublayer_(shade);
       record.shade = shade;
+      // Relative coordinates keep the highlight within the same clip as
+      // the two gradients, including while a close reverses direction.
+      const glow = Gradient.layer();
+      glow.setName_(ID + ".light");
+      glow.setAnchorPoint_([0, 0]);
+      glow.setContentsScale_(SCALE);
+      glow.setType_("radial");
+      glow.setStartPoint_([0.25, 1.05]);
+      glow.setEndPoint_([0.59, 1.36]);
+      glow.setColors_(lights);
+      glow.setLocations_([0, 0.2, 0.5, 0.76, 1]);
+      record.fillLayer.addSublayer_(glow);
+      record.light = glow;
+      return;
     }
+    // Fallback when native gradient stops aren't available.
     // Only the blurred white shadow enters the clipped background. The
     // emitting shape itself sits below the bottom edge, away from controls.
     const light = Layer.layer();
@@ -318,32 +347,37 @@
     record.fillLayer.addSublayer_(light);
     record.light = light;
   }
-  function layoutEagle(record, width, height, enter) {
-    // Finish in pure black before reaching the native audio waveform.
+  function shadeForHeight(height) {
+    const t = Math.max(0, Math.min(1, (height - 48) / 52));
+    return t * t * (3 - 2 * t);
+  }
+  function setTone(record, blend) {
+    if (record.blend === blend) return;
+    record.shade.setHidden_(blend === 0);
+    record.shade.setOpacity_(blend);
+    record.gradient.setLocations_(blend === 0 ? COMPACT_STOPS : blend === 1 ? EXPANDED_STOPS :
+      COMPACT_STOPS.map((v, i) => v + (EXPANDED_STOPS[i] - v) * blend));
+    record.blend = blend;
+  }
+  function layoutEagle(record, width, height, enter, visibleHeight) {
     if (record.gradient) {
-      record.gradient.setFrame_([0, 0, width, height]);
-      record.shade.setFrame_([0, 0, width, height]);
-      // Blend the two finishes continuously, including a gesture that
-      // reverses in the middle. No hard switch as height crosses 64pt.
-      const t = Math.max(0, Math.min(1, (height - 48) / 52));
-      const blend = t * t * (3 - 2 * t);
-      if (record.blend !== blend) {
-        record.shade.setHidden_(blend === 0);
-        record.shade.setOpacity_(blend);
-        record.gradient.setLocations_(blend === 0 ? COMPACT_STOPS : blend === 1 ? EXPANDED_STOPS :
-          COMPACT_STOPS.map((v, i) => v + (EXPANDED_STOPS[i] - v) * blend));
-        record.blend = blend;
+      const frame = [0, 0, width, height];
+      record.gradient.setFrame_(frame);
+      record.shade.setFrame_(frame);
+      record.light.setFrame_(frame);
+      setTone(record, shadeForHeight(visibleHeight ?? height));
+      if (enter && !settings.reduceMotion) {
+        numeric(record.gradient, "opacity", 0.85, 1, 0.32, 0, false);
+        numeric(record.light, "opacity", 0.45, 1, 0.32, 0, false);
       }
+      return;
     }
     const r = Math.min(66, width * 0.18, height * 0.42);
     record.light.setFrame_([width * 0.11, height + 1, width * 0.34, 2 * r]);
     record.light.setCornerRadius_(Math.min(width * 0.17, r));
     record.light.setShadowOffset_([-0.025 * width, -0.15 * r]);
     record.light.setShadowRadius_(r);
-    if (enter && !settings.reduceMotion) {
-      if (record.gradient) numeric(record.gradient, "opacity", 0.85, 1, 0.32, 0, false);
-      numeric(record.light, "shadowRadius", 0.45 * r, r, 0.32, 0, false);
-    }
+    if (enter && !settings.reduceMotion) numeric(record.light, "shadowRadius", 0.45 * r, r, 0.32, 0, false);
   }
   function applyStyle(record, inside) {
     clearAnimations(record);
@@ -388,22 +422,25 @@
     if (!inside) numeric(record.root, "shadowRadius", 6, 13, 0.16, 1, true);
     if (settings.orbit) spin(record, false);
   }
-  function setGeometry(record, g, inside, enter) {
+  function setGeometry(record, g, inside, enter, sync) {
     // Underpaint the entire outline with the same curve. The existing native
     // activity content remains between these two decorative layers.
     const grow = inside ? 0 : settings.growth;
-    const width = g.width + grow * 2, height = g.height + grow * 2;
+    const width = g.width + grow * 2 + (sync?.extraWidth || 0);
+    const height = g.height + grow * 2 + (sync?.extraHeight || 0);
     const frame = [g.x - grow, g.y - grow, width, height];
     // Use a true semicircle near the maximum radius, including on fractional
     // sizes. A fully rounded continuous corner can leave ticks at each pole.
-    const curve = g.pill ? "circular" : "continuous";
+    const curve = sync?.curve || (g.pill ? "circular" : "continuous");
     for (const layer of [record.fillLayer, record.root]) {
       if (record.curve !== curve && layer.respondsToSelector_("setCornerCurve:")) layer.setCornerCurve_(curve);
       layer.setFrame_(frame);
-      layer.setCornerRadius_(g.radius + grow);
+      // The synchronized base value must match even for additive animations.
+      const radius = sync ? (g.rawRadius > 0 ? g.rawRadius : 42) : g.radius;
+      layer.setCornerRadius_(radius + grow);
     }
     record.curve = curve;
-    if (settings.eagle) layoutEagle(record, width, height, enter);
+    if (settings.eagle) layoutEagle(record, width, height, enter, sync?.visibleHeight);
     if (settings.orbit) {
       // CALayer draws the 2pt border above its children. Clear it by
       // half the dash width plus 1.5 physical pixels for antialiasing.
@@ -415,6 +452,110 @@
     }
     record.geometry = g;
   }
+  // UIKit can overlap opposite additive resizes during a reversal. Applying
+  // the negative size delta first can flip the rectangle. Shift each positive
+  // contribution into the base size: (base+B) + (delta(t)-B) == base+delta(t).
+  // All intermediate contributions are then nonpositive on either axis.
+  function rebaseSize(plan, copy, from, to) {
+    if (!from?.respondsToSelector_("CGSizeValue") || !to?.respondsToSelector_("CGSizeValue")) return false;
+    const delta = from.CGSizeValue(), end = to.CGSizeValue();
+    if (![delta, end].every(v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite)) ||
+        end.some(v => v !== 0) || Math.abs(delta[0]) > 1024 || Math.abs(delta[1]) > 360) return false;
+    const dx = Math.max(0, delta[0]), dy = Math.max(0, delta[1]);
+    if (!dx && !dy) return true;
+    const Value = cls("NSValue");
+    const first = Value.valueWithCGSize_([delta[0] - dx, delta[1] - dy]);
+    const last = Value.valueWithCGSize_([dx ? -dx : 0, dy ? -dy : 0]);
+    if (!first || !last) return false;
+    copy.setFromValue_(first);
+    copy.setToValue_(last);
+    // Preserve the compensating offset until the next layout clears the
+    // copies and restores the natural model size in the same transaction.
+    copy.setFillMode_("both");
+    copy.setRemovedOnCompletion_(false);
+    if (copy.isRemovedOnCompletion()) return false;
+    plan.extraWidth += dx;
+    plan.extraHeight += dy;
+    return true;
+  }
+  // A child inherits its parent's time space and transforms. A copy of the
+  // original size animation therefore follows the compositor between JS
+  // callbacks, even if its original start time is already in the past.
+  function motionPlan(record, host, target, g, restyled) {
+    if (!settings.eagle || !stops || !record.tracking ||
+        g.x || g.y || target.x || target.y || !Number.isFinite(target.rawRadius)) return null;
+    try {
+      const surface = host.layer();
+      const keys = surface.animationKeys();
+      if (!Array.isArray(keys) || !keys.length || keys.length > 12) return null;
+      const sources = [];
+      const stamp = [target.width, target.height, target.rawRadius];
+      let sizes = 0, corners = 0, provisional = false;
+      const times = [];
+      for (const key of keys) {
+        const source = surface.animationForKey_(key);
+        if (!source || !source.respondsToSelector_("keyPath")) return null;
+        const path = source.keyPath();
+        const radius = path === "cornerRadius";
+        if (!radius && path !== "bounds" && path !== "bounds.size") {
+          if (typeof path !== "string" || path.startsWith("bounds.")) return null;
+          continue;
+        }
+        if (!source.isKindOfClass_(Animation)) return null;
+        const begin = Number(source.beginTime());
+        if (!Number.isFinite(begin) || begin < 0) return null;
+        // A new animation may not have a timestamp until the first commit.
+        // Join that commit provisionally, then recheck the actual start.
+        if (begin === 0) {
+          if (record.probes >= 2) return null;
+          provisional = true;
+        }
+        const timeKey = path + "@" + begin;
+        if (times.includes(timeKey)) return null;
+        times.push(timeKey);
+        const duration = Number(source.duration()), speed = Number(source.speed());
+        const offset = Number(source.timeOffset());
+        if (!(duration > 0 && duration <= 5 && speed > 0 && speed <= 10) ||
+            !Number.isFinite(offset)) return null;
+        stamp.push(key, path, begin, duration, speed, offset);
+        if (radius) corners++; else sizes++;
+        sources.push({ source, path, radius });
+      }
+      if (!sizes || sizes > 4 || corners > 4 || (sizes === 1 && corners > 1) ||
+          (!corners && Math.abs(g.rawRadius - target.rawRadius) > 0.5 / SCALE)) return null;
+      const signature = JSON.stringify(stamp);
+      if (!restyled && record.sync === signature) return { signature };
+      const plan = { signature, copies: [], visibleHeight: g.height, provisional, extraWidth: 0, extraHeight: 0 };
+      for (const { source, radius, path } of sources) {
+        const from = source.fromValue(), to = source.toValue();
+        if (source.autoreverses() || source.repeatCount() || source.repeatDuration() ||
+            !source.isRemovedOnCompletion() || from == null || to == null) return null;
+        if (sizes > 1 && (!source.isAdditive() || (radius ?
+            !Number.isFinite(from) || to !== 0 : path !== "bounds.size"))) return null;
+        // animationForKey returns a read-only object. Clear delegates on
+        // independent copies only. Nothing is written to the system layer.
+        const copy = source.copy();
+        if (!copy || copy.isEqual_(source)) return null;
+        copy.setDelegate_(null);
+        if (sizes > 1 && !radius && !rebaseSize(plan, copy, from, to)) return null;
+        plan.copies.push({ copy, radius });
+      }
+      if (plan.extraWidth + target.width > 2048 || plan.extraHeight + target.height > 800) return null;
+      const curve = surface.respondsToSelector_("cornerCurve") ? surface.cornerCurve() : null;
+      plan.curve = curve === "continuous" || curve === "circular" ? curve : null;
+      return plan;
+    } catch (_) { return null; }
+  }
+  function attachMotion(record, plan) {
+    const masks = [record.fillLayer, record.root];
+    const all = masks.concat([record.gradient, record.shade, record.light]);
+    for (let i = 0; i < plan.copies.length; i++) {
+      const { copy, radius } = plan.copies[i];
+      for (const layer of radius ? masks : all) layer.addAnimation_forKey_(copy, ID + ".sync." + i);
+    }
+    record.sync = plan.signature;
+    record.provisional = plan.provisional;
+  }
   function paint(record, host, target, mounting, fromCheck) {
     const wasTracking = record.tracking;
     const g = follow(record, host, target, fromCheck);
@@ -422,11 +563,33 @@
     const restyled = record.revision !== revision || record.inside !== inside;
     const moved = changed(record.geometry, g);
     const settled = wasTracking && !record.tracking;
-    if (mounting || moved || restyled || settled) {
+    const plan = motionPlan(record, host, target, g, restyled);
+    if (plan && !plan.copies) {
+      // The compositor owns all moving edges. Refresh only the level of
+      // shading, never overwrite its model rectangle with a sampled size.
+      const blend = shadeForHeight(g.height);
+      if (blend !== record.blend) transaction(() => setTone(record, blend));
+      record.geometry = g;
+    } else if (plan || record.sync || mounting || moved || restyled || settled) {
       transaction(() => {
         const enter = mounting || !record.eagle;
         if (restyled) applyStyle(record, inside);
-        setGeometry(record, g, inside, enter);
+        else if (record.sync || plan) clearAnimations(record);
+        record.sync = null;
+        record.provisional = false;
+        if (plan) {
+          try {
+            setGeometry(record, target, true, false, plan);
+            attachMotion(record, plan);
+            record.geometry = g;
+          } catch (_) {
+            // Roll back a partial application before this transaction commits.
+            clearAnimations(record);
+            setGeometry(record, g, true, false);
+          }
+        } else {
+          setGeometry(record, g, inside, enter);
+        }
         if (mounting) {
           const surface = host.layer();
           surface.insertSublayer_atIndex_(record.fillLayer, 0);
@@ -487,7 +650,7 @@
     }
     const batch = { hosts: [self], rescan: false };
     pending = batch;
-    after(0.02, () => {
+    after(settings.eagle ? 0.001 : 0.02, () => {
       if (pending !== batch || !rendering || !enabled || faulted) return;
       pending = null;
       safely(() => {
@@ -510,13 +673,13 @@
       return;
     }
     if (!initialize()) {
-      log("Eagle Island 0.2.4: sin superficie compatible. Se conserva la isla de iOS.");
+      log("Eagle Island 0.2.5: sin superficie compatible. Se conserva la isla de iOS.");
       return;
     }
     readSettings();
     rendering = true;
     refresh();
-    if (!records.some(r => r.host)) log("Eagle Island 0.2.4: en espera de una superficie compatible.");
+    if (!records.some(r => r.host)) log("Eagle Island 0.2.5: en espera de una superficie compatible.");
   }
   onPrefs(() => safely(configure));
   onSwitch(on => {

@@ -1,21 +1,21 @@
 {
   "id": "com.leonardobaptiste.eagleisland",
   "name": "Eagle Island",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "author": "Leonardo Baptiste",
   "section": "Dynamic Island",
   "only": "bar",
-  "description": "Corrección del parpadeo al expandir y contraer la isla. El degradado acompaña el cambio de tamaño y conserva la luz durante el gesto.",
+  "description": "Eagle sincroniza el degradado, la luz y el recorte con la animación de la isla cuando iOS ofrece sus tiempos.",
   "prefs": [
     {
       "key": "enableTheme",
-      "title": "Activar diseño 0.2.4",
+      "title": "Activar diseño 0.2.5",
       "kind": "switch",
       "default": false
     },
     {
       "kind": "note",
-      "title": "El tema sigue el tamaño visible de la isla. En reposo recupera el margen exterior. El efecto Eagle conserva el degradado al abrir y cerrar la música."
+      "title": "Elige Eagle para sincronizar el degradado al abrir y cerrar la isla. Si faltan los tiempos de la animación, el efecto sigue las dimensiones visibles."
     },
     {
       "key": "style",

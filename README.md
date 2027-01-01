@@ -1,16 +1,16 @@
-# Eagle Island para JinSB · 0.2.4 experimental
+# Eagle Island para JinSB · 0.2.5 experimental
 
-La versión 0.2.3 apagaba el tema durante la expansión y lo volvía a encender al final. La 0.2.4 conserva el fondo y el degradado al tocar la isla. La luz y la sombra se ajustan al tamaño visible mientras el reproductor se abre o se cierra.
+En el estilo **Eagle**, el fondo, el degradado y la luz comparten el recorte de la cápsula. Al abrir o cerrar una actividad, el tema usa los tiempos de la animación de tamaño y de las esquinas que ofrece iOS. Así puede acompañar la isla entre las actualizaciones de JinSB.
 
 [Probar la simulación interactiva](https://leonardob8777-bit.github.io/eagle-island-jinsb/) · [Fuente de JinSB](https://leonardob8777-bit.github.io/eagle-island-jinsb/repo.json)
 
 ## Instalación y actualización
 
 1. Desactiva **Eagle Island** en **Tweaks** y cierra JinSB por completo para descargar la versión anterior de la memoria.
-2. Abre JinSB y actualiza la fuente en **Sources** antes de iniciar la sesión habitual. Instala **Eagle Island 0.2.4**.
-3. En **Tweaks → Eagle Island → Efecto**, elige **Eagle** para usar el degradado blanco y negro. Comprueba que **Activar diseño 0.2.4** está encendido. Una instalación nueva empieza con el diseño apagado y Aura seleccionado. Las actualizaciones conservan los ajustes guardados.
+2. Abre JinSB y actualiza la fuente en **Sources** antes de iniciar la sesión habitual. Instala **Eagle Island 0.2.5**.
+3. En **Tweaks → Eagle Island → Efecto**, elige **Eagle** para usar el degradado blanco y negro. Comprueba que **Activar diseño 0.2.5** está encendido. Una instalación nueva empieza con el diseño apagado y Aura seleccionado. Las actualizaciones conservan los ajustes guardados.
 
-Para probar la corrección, abre el reproductor desde la isla compacta y vuelve a cerrarlo. El degradado debe seguir visible al cambiar de tamaño. Si la interfaz del iPhone se cierra, desactiva Eagle Island y evita repetir la prueba. Mantén la 0.2.0 desactivada por los cierres de SpringBoard registrados con esa versión.
+Para probarlo, abre el reproductor desde la isla compacta, ciérralo y cambia de sentido a mitad del movimiento. En la simulación web también puedes tocar la isla. Si la interfaz del iPhone se cierra, desactiva Eagle Island y evita repetir la prueba. Mantén la 0.2.0 desactivada por los cierres de SpringBoard registrados con esa versión.
 
 ## Acabados
 
@@ -20,7 +20,9 @@ Para probar la corrección, abre el reproductor desde la isla compacta y vuelve 
 
 ## Alcance
 
-La 0.2.4 se ha probado con simulaciones. Falta confirmar el comportamiento en JinSB en un iPhone. La decoración usa las dimensiones visibles que entrega iOS. Si faltan, conserva brevemente un tamaño que cabe dentro de la isla y después usa las dimensiones de destino. El seguimiento está limitado a una serie corta de comprobaciones por transición. Una animación larga o una actualización tardía pueden producir un desfase hasta el siguiente cambio de la isla.
+Esta versión es experimental. Las pruebas se hicieron en un simulador con vistas propias. Falta verificar los tiempos y la forma de la isla real con JinSB en el iPhone.
+
+Eagle usa el tiempo de inicio de las animaciones compatibles de tamaño y radio. Si inviertes el gesto, puede combinar hasta cuatro cambios de tamaño simultáneos de UIKit. Si el sistema cambia el origen de la isla, la combinación es incompatible o faltan los tiempos, Eagle sigue las dimensiones visibles. Puede apreciarse un desfase breve al inicio o al invertir el gesto. En las actividades el efecto se recorta dentro de la forma calculada. En reposo conserva el margen exterior configurado.
 
 El efecto solo añade capas decorativas y excluye el contenedor de contenido que provocaba conflictos en 0.2.0. Si iOS retira u oculta la superficie, la decoración depende de que vuelva a ofrecer una compatible. El contorno de iOS y los recortes físicos pueden seguir visibles. Si no se puede preparar el degradado, Eagle usa un fondo negro con luz difusa.
 

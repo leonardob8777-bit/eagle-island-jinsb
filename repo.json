@@ -1,17 +1,17 @@
 {
   "name": "Eagle Island",
-  "description": "Eagle Island 0.2.4 · Tema continuo al abrir y cerrar la isla. Desactiva el paquete y cierra JinSB antes de actualizar.",
+  "description": "Eagle Island 0.2.5 · Degradado y bordes sincronizados en Eagle. Desactiva el paquete y cierra JinSB antes de actualizar.",
   "packages": [
     {
       "id": "com.leonardobaptiste.eagleisland",
       "name": "Eagle Island",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "author": "Leonardo Baptiste",
-      "description": "Corrección del parpadeo al expandir y contraer la isla. El degradado acompaña el cambio de tamaño y conserva la luz durante el gesto.",
+      "description": "Eagle sincroniza el degradado, la luz y el recorte con la animación de la isla cuando iOS ofrece sus tiempos.",
       "section": "Dynamic Island",
       "only": "bar",
-      "file": "packages/com.leonardobaptiste.eagleisland-0.2.4.json",
-      "sha256": "5f29aaa2c34e4af62f22b14e0887b7b938ac18a0b51d40232d14c2bbb0dc38a9"
+      "file": "packages/com.leonardobaptiste.eagleisland-0.2.5.json",
+      "sha256": "6f85287a678b6a38bb0cf568c66cc13dc4c70eafb4e097473bf75c90bb87331d"
     }
   ]
 }
