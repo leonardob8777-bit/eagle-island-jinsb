@@ -1,0 +1,20 @@
+{
+  "id": "com.leonardobaptiste.eagleisland",
+  "name": "Eagle Island",
+  "version": "0.1.0",
+  "author": "Leonardo Baptiste",
+  "section": "Dynamic Island",
+  "only": "bar",
+  "description": "Halo neón y órbita de puntos que acompañan la forma de la isla y reaccionan a sus cambios de tamaño. Versión experimental.",
+  "prefs": [
+    { "key": "style", "title": "Efecto", "kind": "choice", "default": "Aura", "options": ["Aura", "Órbita"] },
+    { "key": "color", "title": "Color", "kind": "choice", "default": "Cian", "options": ["Cian", "Violeta", "Rosa", "Verde", "Blanco"] },
+    { "key": "intensity", "title": "Intensidad", "kind": "slider", "default": 75, "min": 10, "max": 100, "step": 5 },
+    { "key": "width", "title": "Grosor del contorno", "kind": "slider", "default": 2, "min": 1, "max": 4, "step": 0.5 },
+    { "key": "duration", "title": "Duración del ciclo (segundos)", "kind": "slider", "default": 2.4, "min": 0.8, "max": 5, "step": 0.2 },
+    { "key": "ambient", "title": "Animación continua", "kind": "switch", "default": false },
+    { "key": "reduceMotion", "title": "Reducir movimiento", "kind": "switch", "default": false },
+    { "kind": "note", "title": "El halo sigue la geometría real de la isla. Reacciona al expandirse o contraerse; no analiza el audio ni identifica la app activa." },
+    { "kind": "note", "title": "Sin animación continua, el movimiento aparece con los cambios de tamaño. Reducir movimiento conserva el contorno estático." }
+  ]
+}
