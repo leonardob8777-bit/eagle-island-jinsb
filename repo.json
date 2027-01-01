@@ -1,17 +1,17 @@
 {
   "name": "Eagle Island",
-  "description": "Eagle Island 0.2.2 · Color continuo hasta el borde. Desactiva el paquete y cierra JinSB antes de actualizar.",
+  "description": "Eagle Island 0.2.3 · Nuevo efecto Eagle en blanco y negro. Desactiva el paquete y cierra JinSB antes de actualizar.",
   "packages": [
     {
       "id": "com.leonardobaptiste.eagleisland",
       "name": "Eagle Island",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "author": "Leonardo Baptiste",
-      "description": "Relleno y borde con una sola silueta para evitar la línea oscura. Conserva las capas independientes del contenido de iOS.",
+      "description": "Eagle en blanco y negro, con luz difusa y fondo oscuro bajo los controles. El color vuelve suavemente al estabilizarse la isla.",
       "section": "Dynamic Island",
       "only": "bar",
-      "file": "packages/com.leonardobaptiste.eagleisland-0.2.2.json",
-      "sha256": "de378251a8e5a9b522417ec22db35f5585427cae3efc21b0a096f9e0f6246cd1"
+      "file": "packages/com.leonardobaptiste.eagleisland-0.2.3.json",
+      "sha256": "685ac2a7cb8604846aa3bfef8cb739fec60c249ee02bab6a120a76037de66b87"
     }
   ]
 }

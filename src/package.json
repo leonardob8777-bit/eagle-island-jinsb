@@ -1,27 +1,52 @@
 {
   "id": "com.leonardobaptiste.eagleisland",
   "name": "Eagle Island",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "author": "Leonardo Baptiste",
   "section": "Dynamic Island",
   "only": "bar",
-  "description": "Relleno y borde con una sola silueta para evitar la línea oscura. Conserva las capas independientes del contenido de iOS.",
+  "description": "Eagle en blanco y negro, con luz difusa y fondo oscuro bajo los controles. El color vuelve suavemente al estabilizarse la isla.",
   "prefs": [
     {
       "key": "enableTheme",
-      "title": "Activar diseño 0.2.2",
+      "title": "Activar diseño 0.2.3",
       "kind": "switch",
       "default": false
     },
     {
       "kind": "note",
-      "title": "Usa Color completo y fondo al 100 %. Cubrir línea oscura suma color a ambos lados del borde. En 0 conserva el grosor elegido."
+      "title": "iOS anima los cambios de tamaño. El color reaparece al estabilizarse la isla. En reposo se mantiene el borde exterior."
+    },
+    {
+      "key": "style",
+      "title": "Efecto",
+      "kind": "choice",
+      "default": "Aura",
+      "options": [
+        "Eagle",
+        "Aura",
+        "Órbita"
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Eagle usa su propio degradado blanco y negro con luz difusa. El color, el borde y la opacidad personalizables son para Aura y Órbita."
     },
     {
       "key": "fill",
       "title": "Color completo",
       "kind": "switch",
       "default": true
+    },
+    {
+      "key": "innerActive",
+      "title": "Color interior en actividades",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "Con Color completo, limita la pintura al interior de la actividad y de la burbuja. El contorno propio de iOS puede seguir visible."
     },
     {
       "key": "color",
@@ -46,18 +71,8 @@
       "step": 5
     },
     {
-      "key": "style",
-      "title": "Efecto",
-      "kind": "choice",
-      "default": "Aura",
-      "options": [
-        "Aura",
-        "Órbita"
-      ]
-    },
-    {
       "key": "borderWidth",
-      "title": "Grosor del tema",
+      "title": "Grosor del borde exterior",
       "kind": "slider",
       "default": 8,
       "min": 4,
@@ -75,7 +90,7 @@
     },
     {
       "key": "rimCoverage",
-      "title": "Cubrir línea oscura (pt)",
+      "title": "Cobertura exterior (pt)",
       "kind": "slider",
       "min": 0,
       "max": 2,
@@ -84,7 +99,7 @@
     },
     {
       "key": "intensity",
-      "title": "Intensidad del brillo",
+      "title": "Brillo exterior",
       "kind": "slider",
       "default": 100,
       "min": 35,
