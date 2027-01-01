@@ -1,17 +1,17 @@
 {
   "name": "Eagle Island",
-  "description": "Eagle Island 0.2.1 · Actualización experimental de estabilidad. Desactiva 0.2.0 y cierra JinSB antes de actualizar.",
+  "description": "Eagle Island 0.2.2 · Color continuo hasta el borde. Desactiva el paquete y cierra JinSB antes de actualizar.",
   "packages": [
     {
       "id": "com.leonardobaptiste.eagleisland",
       "name": "Eagle Island",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": "Leonardo Baptiste",
-      "description": "Corrección experimental para los cierres al iniciar o expandir actividades. Usa capas gráficas y deja intactas las vistas de iOS. El diseño empieza apagado.",
+      "description": "Relleno y borde con una sola silueta para evitar la línea oscura. Conserva las capas independientes del contenido de iOS.",
       "section": "Dynamic Island",
       "only": "bar",
-      "file": "packages/com.leonardobaptiste.eagleisland-0.2.1.json",
-      "sha256": "d7145614eafc07f42dfc8309d3aa510c362475284d69f5d772e483933901dccf"
+      "file": "packages/com.leonardobaptiste.eagleisland-0.2.2.json",
+      "sha256": "de378251a8e5a9b522417ec22db35f5585427cae3efc21b0a096f9e0f6246cd1"
     }
   ]
 }

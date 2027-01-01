@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Eagle Island 0.2.1 — decorative Core Animation layers only.
+// Eagle Island 0.2.2 — decorative Core Animation layers only.
 // The native single-content container must never acquire a second UIView.
 (() => {
   "use strict";
@@ -64,6 +64,13 @@
       duration: number("duration", 2.4, 0.8, 5),
       ambient: !!pref("ambient"), reduceMotion: !!pref("reduceMotion")
     };
+    // Extend the solid color equally inward and outward without moving the
+    // center of the orbit. Respect the existing size limits and outline-only mode.
+    const margin = Math.min(settings.growth, settings.width);
+    const extra = settings.fill ? Math.min(number("rimCoverage", 1, 0, 2),
+      (14 - settings.width) / 2, 12 - margin) : 0;
+    settings.growth = margin + extra;
+    settings.width += 2 * extra;
     revision++;
   }
   function transaction(fn) {
@@ -101,6 +108,8 @@
   function decorative(suffix) {
     const layer = Layer.layer();
     layer.setName_(ID + suffix);
+    layer.setContentsScale_(Number(device.scale) || 3);
+    if (layer.respondsToSelector_("setCornerCurve:")) layer.setCornerCurve_("continuous");
     whenGone(layer, "removeFromSuperlayer", 0);
     return layer;
   }
@@ -169,11 +178,13 @@
     record.fillLayer.setBackgroundColor_(color);
     record.fillLayer.setOpacity_(settings.fillOpacity);
     record.fillLayer.setHidden_(!settings.fill);
-    record.root.setOpacity_(settings.intensity);
+    // Saved low intensity values must not let the black backdrop show through
+    // a full-color rim. With fill disabled retain independent outline opacity.
+    record.root.setOpacity_(settings.fill ? 1 : settings.intensity);
     record.root.setBorderColor_(color);
     record.root.setBorderWidth_(settings.width);
     record.root.setShadowColor_(color);
-    record.root.setShadowOpacity_(0.75);
+    record.root.setShadowOpacity_(0.75 * (settings.fill ? settings.intensity : 1));
     record.root.setShadowRadius_(6);
     record.dots.setLineWidth_(Math.max(2, settings.width * 0.4));
     // White dots remain legible on every filled palette, including cyan/green.
@@ -196,14 +207,15 @@
     if (settings.orbit) spin(record, false);
   }
   function setGeometry(record, g) {
-    // Keep the border touching the filled capsule at every preference combination.
-    const grow = Math.min(settings.growth, settings.width);
+    // Underpaint the entire outline with the same curve. The existing native
+    // activity content remains between these two decorative layers.
+    const grow = settings.growth;
     const width = g.width + grow * 2, height = g.height + grow * 2;
-    record.fillLayer.setFrame_([g.x, g.y, g.width, g.height]);
-    record.fillLayer.setCornerRadius_(g.radius);
-    record.root.setFrame_([g.x - grow, g.y - grow, width, height]);
-    record.root.setCornerRadius_(g.radius + grow);
-    if (record.root.respondsToSelector_("setCornerCurve:")) record.root.setCornerCurve_("continuous");
+    const frame = [g.x - grow, g.y - grow, width, height];
+    for (const layer of [record.fillLayer, record.root]) {
+      layer.setFrame_(frame);
+      layer.setCornerRadius_(g.radius + grow);
+    }
     if (settings.orbit) {
       const inset = Math.max(1, settings.width / 2);
       const path = Bezier.bezierPathWithRoundedRect_cornerRadius_(
@@ -299,13 +311,13 @@
       return;
     }
     if (!initialize()) {
-      log("Eagle Island 0.2.1: sin superficie compatible. Se conserva la isla de iOS.");
+      log("Eagle Island 0.2.2: sin superficie compatible. Se conserva la isla de iOS.");
       return;
     }
     readSettings();
     rendering = true;
     refresh();
-    if (!records.some(r => r.host)) log("Eagle Island 0.2.1: en espera de una superficie compatible.");
+    if (!records.some(r => r.host)) log("Eagle Island 0.2.2: en espera de una superficie compatible.");
   }
   onPrefs(() => safely(configure));
   onSwitch(on => {

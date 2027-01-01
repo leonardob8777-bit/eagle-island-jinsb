@@ -1,21 +1,21 @@
 {
   "id": "com.leonardobaptiste.eagleisland",
   "name": "Eagle Island",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "author": "Leonardo Baptiste",
   "section": "Dynamic Island",
   "only": "bar",
-  "description": "Corrección experimental para los cierres al iniciar o expandir actividades. Usa capas gráficas y deja intactas las vistas de iOS. El diseño empieza apagado.",
+  "description": "Relleno y borde con una sola silueta para evitar la línea oscura. Conserva las capas independientes del contenido de iOS.",
   "prefs": [
     {
       "key": "enableTheme",
-      "title": "Activar diseño 0.2.1",
+      "title": "Activar diseño 0.2.2",
       "kind": "switch",
       "default": false
     },
     {
       "kind": "note",
-      "title": "Si usabas 0.2.0, desactiva el paquete y cierra JinSB por completo antes de actualizar. El nuevo diseño es experimental y se activa por separado."
+      "title": "Usa Color completo y fondo al 100 %. Cubrir línea oscura suma color a ambos lados del borde. En 0 conserva el grosor elegido."
     },
     {
       "key": "fill",
@@ -74,8 +74,17 @@
       "step": 1
     },
     {
+      "key": "rimCoverage",
+      "title": "Cubrir línea oscura (pt)",
+      "kind": "slider",
+      "min": 0,
+      "max": 2,
+      "step": 0.5,
+      "default": 1
+    },
+    {
       "key": "intensity",
-      "title": "Intensidad del borde",
+      "title": "Intensidad del brillo",
       "kind": "slider",
       "default": 100,
       "min": 35,

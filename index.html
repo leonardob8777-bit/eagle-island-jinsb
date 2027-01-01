@@ -7,7 +7,7 @@
   <meta name="description" content="Vista previa interactiva de Eagle Island para JinSB. Simulación visual sin conexión al iPhone.">
   <title>Eagle Island · JinSB</title>
   <style>
-    :root{--bg:#080a0d;--panel:#101419;--line:#242c34;--text:#f1f5f8;--muted:#8f9ca9;--accent:#1ac7ff;--accent-rgb:26,199,255;--glow:.75;--speed:2.4s;--geometry:.18s;--fill:1;--line-width:8px;--growth:6px;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-synthesis:none}
+    :root{--bg:#080a0d;--panel:#101419;--line:#242c34;--text:#f1f5f8;--muted:#8f9ca9;--accent:#1ac7ff;--accent-rgb:26,199,255;--glow:1;--speed:2.4s;--geometry:.18s;--fill:1;--line-width:8px;--growth:6px;--rim:1px;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-synthesis:none}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 45%,rgba(var(--accent-rgb),.055),transparent 43%),var(--bg)}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}button{-webkit-tap-highlight-color:transparent}a{color:var(--accent)}
     .shell{max-width:1240px;margin:auto;padding:0 44px}.topbar{height:100px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff0e}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:34px;height:34px;display:grid;place-items:center;background:#182029;border:1px solid #34414e;border-radius:10px}.brand-mark svg{width:23px}.brand-name{font-weight:800;letter-spacing:-.5px;font-size:18px}.brand-name small{font-weight:400;color:var(--muted);font-size:12px;letter-spacing:.1px;margin-left:11px}.tag{font-size:10px;letter-spacing:1.7px;font-weight:700;color:#a5b2bf;border:1px solid var(--line);border-radius:30px;padding:8px 12px}.topbar .tag span{display:inline-block;width:5px;height:5px;background:var(--accent);border-radius:50%;margin-right:7px}
     main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:65px;padding:55px 0 47px;align-items:center}.eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:2.5px;font-weight:750;color:var(--accent);margin:0 0 17px}.eyebrow:before{content:"";width:21px;height:1px;background:var(--accent)}h1{font-size:clamp(40px,4.8vw,64px);line-height:1.03;letter-spacing:-3px;margin:0 0 20px;font-weight:750}h1 em{font-style:normal;color:var(--accent)}.intro{color:#a3afba;font-size:14px;line-height:1.8;max-width:405px;margin:0 0 21px}.notice{display:flex;align-items:center;gap:8px;font-size:10px;color:#e4c08c;background:#eebd6610;border:1px solid #eebd6629;border-radius:7px;padding:9px 11px;width:fit-content;margin-bottom:26px}.notice-dot{width:5px;height:5px;border-radius:50%;background:#edc084;flex-shrink:0}.controls{max-width:448px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(135deg,#131920ee,#0e1217ee);padding:21px 22px}.control-group+.control-group{margin-top:22px}.group-label{font-size:10px;font-weight:650;color:#b9c5d0;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.group-label .index{color:#586b7c;margin-right:7px;font-variant-numeric:tabular-nums}.group-label output{font-weight:400;font-size:10px;color:#7f94a6;font-variant-numeric:tabular-nums}.activities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.activity-button{border:1px solid #2a343e;border-radius:9px;padding:10px 3px;background:#12181f;display:flex;align-items:center;flex-direction:column;gap:7px;min-height:62px;font-size:9px;color:#8294a4;transition:background .2s,border-color .2s,color .2s}.activity-button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.activity-button[aria-pressed=true]{color:var(--accent);background:rgba(var(--accent-rgb),.08);border-color:rgba(var(--accent-rgb),.5)}.activity-button:hover{border-color:#536475}.color-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.swatches{display:flex;gap:11px}.swatch{width:26px;height:26px;position:relative;border-radius:50%;border:4px solid #11171e;background:var(--swatch);box-shadow:0 0 0 1px #2c3742;padding:0}.swatch[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--swatch)}.swatch[aria-pressed=true]:after{content:"";position:absolute;width:4px;height:4px;background:#071016;border-radius:50%;left:7px;top:7px}.color-name{color:#8398a9;font-size:10px}.style-picker{display:flex;background:#090d12;border:1px solid #252f39;padding:3px;border-radius:8px;gap:3px}.style-picker button{flex:1;padding:8px;border:0;background:transparent;border-radius:5px;font-size:11px;color:#7890a2}.style-picker button[aria-pressed=true]{background:#202c36;color:#e0edf6;box-shadow:0 1px 3px #0003}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:23px}.sliders label{display:block}.sliders .group-label{margin-bottom:9px}.range{display:block;width:100%;height:13px;accent-color:var(--accent);cursor:pointer;margin:0}.reduced-row{border-top:1px solid #ffffff0b;margin-top:20px;padding-top:16px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#8f9fae;gap:10px}.switch-wrap{display:flex;gap:9px;align-items:center;cursor:pointer}.switch-wrap input{appearance:none;position:relative;margin:0;width:27px;height:16px;border-radius:20px;background:#29343f;cursor:pointer;border:1px solid #42515f}.switch-wrap input:before{content:"";position:absolute;height:10px;width:10px;background:#b6c5d2;border-radius:50%;top:2px;left:2px;transition:transform .2s}.switch-wrap input:checked{background:rgba(var(--accent-rgb),.23);border-color:var(--accent)}.switch-wrap input:checked:before{background:var(--accent);transform:translateX(11px)}.ambient-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10px;color:#8f9fae;gap:12px}.os-motion{font-size:9px;color:#6b8397}.support-note{font-size:10px;color:#667b8d;line-height:1.8;max-width:418px;margin:15px 0 0}.support-note strong{font-weight:500;color:#93a6b8}
@@ -18,13 +18,15 @@
 
     /* 0.2: body color below activity content, with a persistent stronger edge. */
     .activities{grid-template-columns:repeat(3,minmax(0,1fr))}.activity-button{min-height:57px;font-size:10px}
-    .software-fill{position:absolute;inset:calc(-1 * var(--growth));border-radius:calc(var(--radius,24px) + var(--growth));background:rgba(var(--accent-rgb),var(--fill));pointer-events:none;z-index:0;transition:border-radius var(--geometry)}
-    .halo{inset:calc(-1 * var(--growth));border:calc(var(--line-width) * .75) solid var(--accent);border-radius:calc(var(--radius,24px) + var(--growth));opacity:calc(.65 + var(--glow) * .35);z-index:1;box-shadow:0 0 calc(4px + var(--glow) * 7px) rgba(var(--accent-rgb),.55),0 0 calc(8px + var(--glow) * 12px) rgba(var(--accent-rgb),.2);transition:border-radius var(--geometry),border-color .15s}
-    .orbit{inset:calc(-1 * var(--growth));border:0;border-radius:calc(var(--radius,24px) + var(--growth));z-index:2;filter:drop-shadow(0 0 2px #0008)}
+    .surface{--base:min(var(--growth),var(--line-width));--extra:min(var(--rim),calc((14px - var(--line-width)) / 2),calc(12px - var(--base)));--spread:calc(var(--base) + var(--extra));--stroke:calc(var(--line-width) + 2 * var(--extra))}
+    .outline-only .surface{--extra:0px}
+    .software-fill{position:absolute;inset:calc(-1 * var(--spread));border-radius:calc(var(--radius,24px) + var(--spread));background:rgba(var(--accent-rgb),var(--fill));pointer-events:none;z-index:0;transition:border-radius var(--geometry)}
+    .halo{inset:calc(-1 * var(--spread));border:calc(var(--stroke) * .75) solid var(--accent);border-radius:calc(var(--radius,24px) + var(--spread));opacity:1;z-index:1;box-shadow:0 0 calc(4px + var(--glow) * 7px) rgba(var(--accent-rgb),calc(.55 * var(--glow))),0 0 calc(8px + var(--glow) * 12px) rgba(var(--accent-rgb),calc(.2 * var(--glow)));transition:border-radius var(--geometry),border-color .15s}
+    .orbit{inset:calc(-1 * var(--spread));border:0;border-radius:calc(var(--radius,24px) + var(--spread));z-index:2;filter:none}
     .orbit rect,.orbit circle{fill:none;stroke:#f6fbff;stroke-width:2.6;stroke-dasharray:1.5 6;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:none}
-    .orbit rect{rx:calc(var(--radius) + var(--growth));ry:calc(var(--radius) + var(--growth));transition:rx var(--geometry),ry var(--geometry)}
+    .orbit rect{rx:calc(var(--radius) + var(--spread));ry:calc(var(--radius) + var(--spread));transition:rx var(--geometry),ry var(--geometry)}
     .surface.morph .orbit rect,.surface.morph .orbit circle{animation:orbit var(--speed) linear 1}.ambient-motion .orbit rect,.ambient-motion .orbit circle{animation:orbit var(--speed) linear infinite}
-    .style-orbit .halo{border-color:var(--accent);opacity:calc(.65 + var(--glow) * .35)}.style-orbit .orbit{opacity:1}
+    .style-orbit .halo{border-color:var(--accent);opacity:1}.style-orbit .orbit{opacity:1}
     .surface.morph .halo{animation:strong-flash .25s ease-out}.activity-content{z-index:3}.mock{transition:opacity .12s}
     .aperture[data-state=music] .mock-music,.aperture[data-state=timer] .mock-timer,.aperture[data-state=call] .mock-call,.aperture[data-state=split] .mock-split{transition:opacity .12s}
     .aperture[data-state=split]{--width:168px;transform:translateX(calc(-50% - 22px))}.aperture[data-state=recording]{--width:144px;--height:30px;--radius:24px;transform:translateX(calc(-50% - 22px))}
@@ -44,10 +46,10 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="m4 10 11 5L28 7l-5 11-8 7 1-7L4 10Z" fill="#dff6ff"/><path d="m15 15 1 3 7-6" stroke="#173443" stroke-width="1.5"/></svg></div><div class="brand-name">EAGLE <small>para JinSB</small></div></div>
-      <div class="tag"><span></span>ISLAND 0.2.1</div>
+      <div class="tag"><span></span>ISLAND 0.2.2</div>
     </header>
     <aside style="margin:20px 0 0;padding:16px 20px;border-radius:15px;background:#201c19;border:1px solid #56402b;color:#ffdbb2;font-size:14px;line-height:1.6">
-      <strong>Actualización de estabilidad · 0.2.1 experimental</strong><br>
+      <strong>Color continuo hasta el borde · 0.2.2 experimental</strong><br>
       La 0.2.0 puede cerrar SpringBoard al cambiar de actividad. Desactiva Eagle Island y cierra JinSB por completo antes de actualizar.
       <a href="repo.json" style="color:inherit">Fuente de JinSB</a>
     </aside>
@@ -90,13 +92,14 @@
               <label for="fill"><span class="group-label"><span>Color completo</span><output id="fill-value" for="fill">100 %</output></span><input class="range" id="fill" type="range" min="0" max="100" value="100" step="5" aria-valuetext="100 por ciento de color"></label>
               <label for="width"><span class="group-label"><span>Grosor</span><output id="width-value" for="width">8 pt</output></span><input class="range" id="width" type="range" min="4" max="14" value="8" step="1" aria-valuetext="8 puntos"></label>
               <label for="growth"><span class="group-label"><span>Presencia en reposo</span><output id="growth-value" for="growth">6 pt</output></span><input class="range" id="growth" type="range" min="0" max="12" value="6" step="1" aria-valuetext="6 puntos"></label>
-              <label for="intensity"><span class="group-label"><span>Intensidad</span><output id="intensity-value" for="intensity">75 %</output></span><input class="range" id="intensity" type="range" min="10" max="100" value="75" step="5" aria-valuetext="75 por ciento"></label>
+              <label for="rim"><span class="group-label"><span>Cubrir línea oscura</span><output id="rim-value" for="rim">1 pt</output></span><input class="range" id="rim" type="range" min="0" max="2" value="1" step="0.5" aria-valuetext="1 punto"></label>
+              <label for="intensity"><span class="group-label"><span>Brillo</span><output id="intensity-value" for="intensity">100 %</output></span><input class="range" id="intensity" type="range" min="35" max="100" value="100" step="5" aria-valuetext="100 por ciento"></label>
               <label for="speed"><span class="group-label"><span>Ciclo de luz</span><output id="speed-value" for="speed">2,4 s</output></span><input class="range" id="speed" type="range" min="0.8" max="5" value="2.4" step="0.2" aria-valuetext="2,4 segundos"></label>
             </div>
             <div class="ambient-row"><label class="switch-wrap" for="ambient-motion"><input id="ambient-motion" type="checkbox" role="switch">Órbita continua</label><span class="os-motion">Desactivada por defecto</span></div>
             <div class="reduced-row"><label class="switch-wrap" for="reduce-motion"><input id="reduce-motion" type="checkbox" role="switch">Reducir movimiento</label><span class="os-motion" id="motion-note">Respeta el ajuste del sistema</span></div>
           </section>
-          <p class="support-note"><strong>Los sensores y la cámara físicos permanecen negros.</strong> El color ocupa la cápsula de software y sus bordes; el contenido de cada actividad se muestra por encima. La versión 0.2.1 evita añadir vistas al contenido de iOS. Su funcionamiento en el iPhone sigue pendiente de validación.</p>
+          <p class="support-note"><strong>Los sensores y la cámara físicos permanecen negros.</strong> El color ocupa la cápsula de software y sus bordes; el contenido de cada actividad se muestra por encima. En 0.2.2 el relleno cubre también el espacio bajo el borde. Su funcionamiento en el iPhone sigue pendiente de validación.</p>
         </div>
       </div>
       <section class="preview-column" aria-label="Vista previa del iPhone">
@@ -130,7 +133,7 @@
         <div class="sr-only" id="announcement" aria-live="polite" aria-atomic="true">Simulación en reposo, color cian, estilo aura.</div>
       </section>
     </main>
-    <footer class="page-footer"><span>Fuente para JinSB: <a href="repo.json" style="overflow-wrap:anywhere">https://leonardob8777-bit.github.io/eagle-island-jinsb/repo.json</a>. Actualiza en Sources con la sesión anterior cerrada. El interruptor «Activar diseño 0.2.1» empieza apagado.</span><span class="signature">EAGLE × JINSB</span></footer>
+    <footer class="page-footer"><span>Fuente para JinSB: <a href="repo.json" style="overflow-wrap:anywhere">https://leonardob8777-bit.github.io/eagle-island-jinsb/repo.json</a>. Actualiza en Sources con la sesión anterior cerrada. En Tweaks, revisa «Activar diseño 0.2.2» y «Color completo».</span><span class="signature">EAGLE × JINSB</span></footer>
   </div>
   <script>
     (() => {
@@ -202,6 +205,7 @@
       function range(id, property, format, spoken) {
         document.getElementById(id).addEventListener('input', event => {
           const value = Number(event.target.value);
+          if (id === 'fill') root.classList.toggle('outline-only', value === 0);
           root.style.setProperty(property, id === 'fill' || id === 'intensity' ? value / 100 : `${value}px`);
           document.getElementById(`${id}-value`).textContent = format(value);
           event.target.setAttribute('aria-valuetext', spoken(value));
@@ -210,6 +214,7 @@
       range('fill', '--fill', value => `${value} %`, value => `${value} por ciento de color`);
       range('width', '--line-width', value => `${value} pt`, value => `${value} puntos`);
       range('growth', '--growth', value => `${value} pt`, value => `${value} puntos`);
+      range('rim', '--rim', value => value.toLocaleString('es') + ' pt', value => value.toLocaleString('es') + ' puntos');
       range('intensity', '--glow', value => `${value} %`, value => `${value} por ciento`);
       document.getElementById('speed').addEventListener('input', event => {
         orbitDuration = Number(event.target.value);
