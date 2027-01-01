@@ -1,21 +1,21 @@
 {
   "id": "com.leonardobaptiste.eagleisland",
   "name": "Eagle Island",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "author": "Leonardo Baptiste",
   "section": "Dynamic Island",
   "only": "bar",
-  "description": "Eagle en blanco y negro, con luz difusa y fondo oscuro bajo los controles. El color vuelve suavemente al estabilizarse la isla.",
+  "description": "Corrección del parpadeo al expandir y contraer la isla. El degradado acompaña el cambio de tamaño y conserva la luz durante el gesto.",
   "prefs": [
     {
       "key": "enableTheme",
-      "title": "Activar diseño 0.2.3",
+      "title": "Activar diseño 0.2.4",
       "kind": "switch",
       "default": false
     },
     {
       "kind": "note",
-      "title": "iOS anima los cambios de tamaño. El color reaparece al estabilizarse la isla. En reposo se mantiene el borde exterior."
+      "title": "El tema sigue el tamaño visible de la isla. En reposo recupera el margen exterior. El efecto Eagle conserva el degradado al abrir y cerrar la música."
     },
     {
       "key": "style",

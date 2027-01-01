@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="description" content="Vista previa interactiva de Eagle Island para JinSB. Simulación visual sin conexión al iPhone.">
-  <title>Eagle Island 0.2.3 · JinSB</title>
+  <title>Eagle Island 0.2.4 · JinSB</title>
   <style>
     :root{--bg:#080a0d;--panel:#101419;--line:#242c34;--text:#f1f5f8;--muted:#8f9ca9;--accent:#1ac7ff;--accent-rgb:26,199,255;--glow:1;--speed:2.4s;--geometry:280ms;--fill:1;--line-width:8px;--growth:6px;--rim:1px;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-synthesis:none}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 45%,rgba(var(--accent-rgb),.055),transparent 43%),var(--bg)}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}button{-webkit-tap-highlight-color:transparent}a{color:var(--accent)}
@@ -78,20 +78,30 @@
     .phone.interior .orbit{inset:3.5px;overflow:visible;border-radius:inherit}
     .phone.interior .orbit :is(rect,circle){stroke-width:2}
     .phone.interior .orbit rect{rx:calc(var(--radius) - 3.5px);ry:calc(var(--radius) - 3.5px)}
-    .phone.interior .software-fill{border-radius:inherit}
-    /* Keep a single clipping curve and a pure black right edge under the waveform. */
-    .style-eagle .phone.interior .surface{overflow:hidden}
-    .style-eagle .phone.interior .software-fill{border-radius:0}
+    /* The backing follows the aperture's dimensions, including on reversal. */
+    .phone{--resize:var(--geometry) cubic-bezier(.22,.8,.2,1)}
+    .phone .software-fill,.phone .halo,.phone .orbit{
+      transition:inset var(--resize),border-radius var(--geometry);
+    }
+    .phone .aperture:is([data-state="mini"],[data-state="music"]){cursor:pointer;touch-action:manipulation}
+    .style-eagle .phone .surface{background:transparent}
     .style-eagle .surface{
       --stops:#fff 0%,#eee 4.8%,#bfbfbf 10.3%,#868686 16.7%,#535353 23.9%,#303030 31.6%,#1b1b1b 40.7%,#0d0d0d 50.1%,#040404 59.5%,#000 69%;
-    }
-    .style-eagle .aperture:is([data-state="music"],[data-state="call"]){
-      --stops:#fff 0%,#eee 5.5%,#bfbfbf 11.5%,#868686 18%,#535353 25%,#303030 33%,#1b1b1b 43%,#0d0d0d 54%,#040404 64%,#000 73%;
+      --expanded:#fff 0%,#eee 5.5%,#bfbfbf 11.5%,#868686 18%,#535353 25%,#303030 33%,#1b1b1b 43%,#0d0d0d 54%,#040404 64%,#000 73%;
     }
     .style-eagle .software-fill{
       overflow:hidden;opacity:1;container-type:size;
       background:#000 linear-gradient(96deg,var(--stops)) right center / 103% 100% no-repeat;
     }
+    /* Only the additional shading changes opacity. The base is always opaque. */
+    .style-eagle .aperture .software-fill:before{
+      content:"";position:absolute;inset:0;pointer-events:none;
+      opacity:0;transition:opacity var(--resize);
+      background:
+        linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 28%,rgba(0,0,0,.48) 43%,rgba(0,0,0,.79) 54%,rgba(0,0,0,.89) 68%,rgba(0,0,0,.94) 100%),
+        linear-gradient(96deg,var(--expanded)) right center / 103% 100% no-repeat;
+    }
+    .style-eagle .aperture:is([data-state="music"],[data-state="call"]) .software-fill:before{opacity:1}
     .style-eagle .software-fill:after{
       content:"";position:absolute;left:8%;width:34%;pointer-events:none;
       --blur:13px;height:calc(2 * var(--blur));top:calc(100% + 1px);
@@ -101,14 +111,8 @@
     @supports (width:1cqw){
       .style-eagle .software-fill:after{--blur:min(66px,18cqw,42cqh)}
     }
-    .style-eagle .aperture:is([data-state="music"],[data-state="call"]) .software-fill:before{
-      content:"";position:absolute;inset:0;pointer-events:none;
-      background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.1) 28%,rgba(0,0,0,.48) 43%,rgba(0,0,0,.79) 54%,rgba(0,0,0,.89) 68%,rgba(0,0,0,.94) 100%);
-    }
     .style-eagle .timeline span:first-child{color:#fff;text-shadow:0 1px 3px #000a}
     .style-eagle .track-title,.style-eagle .track-subtitle{text-shadow:0 1px 4px #0009,0 0 9px #0006}
-    .phone .software-fill,.phone .halo,.phone .orbit{transition:opacity 320ms cubic-bezier(.22,.68,.25,1)}
-    .phone.changing .surface :is(.software-fill,.halo,.orbit){opacity:0!important;transition:none;animation:none}
     .phone .surface.morph .halo{animation:none}
     .phone .aperture[data-state="music"]{--height:153px;--radius:31px}
     .phone .aperture[data-state="mini"]{--width:179px;--height:30px;--radius:15px}
@@ -128,12 +132,24 @@
     .timeline{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:9px;font-weight:550;font-variant-numeric:tabular-nums;color:#ddd;text-shadow:0 1px 3px #000a}
     .bar{height:4px;flex:1;border-radius:3px;background:linear-gradient(90deg,#fff 43%,#ffffff4d 43%)}
     .transport{width:134px;height:19px;grid-column:1/-1;justify-self:center}
-    .phone .aperture[data-state="mini"] .mock-music{display:flex;inset:0 9px 0 5px;justify-content:space-between;visibility:visible;opacity:1}
-    .phone .aperture[data-state="mini"] :is(.track,.timeline,.transport){display:none}
+    /* Use one grid for both player sizes so artwork and waveform stay anchored. */
+    .phone .activity-content{container-type:size}
+    .phone .aperture .mock-music{
+      transition:inset var(--resize),grid-template-columns var(--resize),grid-template-rows var(--resize),opacity .12s;
+    }
+    .phone .aperture[data-state="mini"] .mock-music{
+      inset:4.5px 9px 4.5px 5px;grid-template-columns:21px minmax(0,1fr) auto;
+      grid-template-rows:21px 0px 0px;visibility:visible;opacity:1;
+    }
+    .phone .mock-music .album{transition:width var(--resize),height var(--resize),border-radius var(--resize)}
+    .phone .mock-music .wave{transform-origin:right;transition:transform var(--resize)}
     .phone .aperture[data-state="mini"] .album{width:21px;height:21px;border-radius:7px}
-    .phone .aperture[data-state="mini"] .wave{transform-origin:right;transform:scale(.71)}
-    .phone.changing .mock{opacity:0!important;transition:none}
-    .phone .mock{transition:opacity 180ms!important}
+    .phone .aperture[data-state="mini"] .wave{transform:scale(.71)}
+    .phone .mock-music :is(.track,.timeline,.transport){transition:opacity .12s}
+    .phone .aperture[data-state="mini"] :is(.track,.timeline,.transport){opacity:0;visibility:hidden}
+    @container (height < 130px){
+      .phone .mock-music :is(.track,.timeline,.transport){opacity:0;visibility:hidden}
+    }
     .phone .home-content{padding-top:199px}
     .phone .home-time{font-size:54px}.phone .widget{margin-top:24px}
     html:not(.style-eagle) .mock-music .track-subtitle,html:not(.style-eagle) .timeline{color:white}
@@ -164,14 +180,14 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="m4 10 11 5L28 7l-5 11-8 7 1-7L4 10Z" fill="#dff6ff"/><path d="m15 15 1 3 7-6" stroke="#173443" stroke-width="1.5"/></svg></div><div class="brand-name">EAGLE <small>para JinSB</small></div></div>
-      <div class="tag"><span></span>ISLAND 0.2.3</div>
+      <div class="tag"><span></span>ISLAND 0.2.4</div>
     </header>
     <main>
       <div class="copy-column">
         <div class="intro-block">
           <p class="eyebrow">ISLA DINÁMICA</p>
           <h1>Eagle Island</h1>
-          <p class="intro">Prueba el degradado de luz blanca sobre negro. Al cambiar de tamaño, la isla vuelve al negro y la luz aparece poco a poco.</p>
+          <p class="intro">Toca la isla para expandir o contraer el reproductor. El degradado blanco y negro acompaña el movimiento y se mantiene visible.</p>
         </div>
         <div class="controls-wrap">
           <section class="controls" aria-label="Configurar la simulación visual">
@@ -227,7 +243,7 @@
       </div>
       <section class="preview-column" aria-label="Vista previa del iPhone">
         <div class="device-caption"><span>VISTA PREVIA</span><span><span class="live-dot" aria-hidden="true"></span>SIMULACIÓN</span></div>
-        <div class="phone interior changing" id="phone" aria-hidden="true">
+        <div class="phone interior" id="phone" aria-hidden="true">
           <div class="screen">
             <div class="wallpaper"></div>
             <div class="statusbar"><span>9:41</span><span class="status-icons"><span class="signal"><i></i><i></i><i></i><i></i></span><span class="wifi">⌁</span><span class="battery"></span></span></div>
@@ -285,8 +301,8 @@
       </section>
     </main>
     <footer class="page-footer">
-      <div><strong>Actualizar a 0.2.3 · Experimental</strong>
-      <p>Desactiva Eagle Island y cierra JinSB por completo. En Sources, actualiza la fuente. En Tweaks, busca «Activar diseño 0.2.3» y elige <b>Efecto › Eagle</b>.</p></div>
+      <div><strong>Actualizar a 0.2.4 · Experimental</strong>
+      <p>Desactiva Eagle Island y cierra JinSB por completo. En Sources, actualiza la fuente. En Tweaks, busca «Activar diseño 0.2.4» y elige <b>Efecto › Eagle</b>.</p></div>
       <a href="https://leonardob8777-bit.github.io/eagle-island-jinsb/repo.json">Fuente de JinSB ↗</a>
     </footer>
   </div>
@@ -311,7 +327,7 @@
         split: ['Dos actividades', 'La música y la grabación se muestran por separado.']
       };
       let colorName = 'Cian', styleName = 'Eagle';
-      let flashTimeout, settleTimeout, revision = 0;
+      let flashTimeout;
       let orbitDuration = 2.4;
       const noMotion = () => root.classList.contains('reduce-motion');
       function pressed(button, selector) {
@@ -350,24 +366,16 @@
         aperture.classList.remove('morph');
         satellite.classList.remove('morph');
       }
-      function transition(delay) {
-        const ticket = ++revision;
-        clearTimeout(settleTimeout);
+      function pulseOrbit() {
         clearPulse();
-        if (noMotion()) { phone.classList.remove('changing'); return; }
-        phone.classList.add('changing');
-        settleTimeout = setTimeout(() => {
-          if (ticket !== revision) return;
-          phone.classList.remove('changing');
-          if (noMotion() || styleName !== 'Órbita') return;
-          aperture.classList.add('morph');
-          satellite.classList.add('morph');
-          flashTimeout = setTimeout(clearPulse, orbitDuration * 1000 + 50);
-        }, delay);
+        if (noMotion() || styleName !== 'Órbita') return;
+        aperture.classList.add('morph');
+        satellite.classList.add('morph');
+        flashTimeout = setTimeout(clearPulse, orbitDuration * 1000 + 50);
       }
       function chooseState(state) {
         if (aperture.dataset.state === state) return;
-        transition(300);
+        pulseOrbit();
         aperture.dataset.state = state;
         phone.classList.toggle('state-split', state === 'split');
         phone.classList.toggle('state-recording', state === 'recording');
@@ -377,7 +385,12 @@
         pressed(button, '.activity-button');
         chooseState(button.dataset.state);
       }));
-      size.addEventListener('click', () => chooseState(aperture.dataset.state === 'mini' ? 'music' : 'mini'));
+      function toggleMusic() {
+        if (aperture.dataset.state === 'mini') chooseState('music');
+        else if (aperture.dataset.state === 'music') chooseState('mini');
+      }
+      size.addEventListener('click', toggleMusic);
+      aperture.addEventListener('click', toggleMusic);
       document.querySelectorAll('.swatch').forEach(button => button.addEventListener('click', () => {
         pressed(button, '.swatch');
         colorName = button.dataset.name;
@@ -390,8 +403,8 @@
         pressed(button, '[data-style]');
         const name = {eagle:'Eagle', aura:'Aura', orbit:'Órbita'}[button.dataset.style];
         if (name === styleName) return;
-        if (!phone.classList.contains('changing')) transition(45);
         styleName = name;
+        pulseOrbit();
         if (name === 'Eagle') {
           root.style.removeProperty('--accent');
           root.style.removeProperty('--accent-rgb');
@@ -431,14 +444,13 @@
         const reduce = reduced.checked || osReduced.matches;
         root.classList.toggle('reduce-motion', reduce);
         document.getElementById('motion-note').textContent = osReduced.matches ? 'Activado por el sistema' : 'Respeta el ajuste del sistema';
-        if (reduce) transition(0);
+        if (reduce) clearPulse();
       }
       reduced.addEventListener('change', applyReducedMotion);
       if (osReduced.addEventListener) osReduced.addEventListener('change', applyReducedMotion);
       else osReduced.addListener(applyReducedMotion);
       applyReducedMotion();
       appearance();
-      transition(45);
     })();
   </script>
 </body>

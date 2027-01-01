@@ -1,17 +1,17 @@
 {
   "name": "Eagle Island",
-  "description": "Eagle Island 0.2.3 · Nuevo efecto Eagle en blanco y negro. Desactiva el paquete y cierra JinSB antes de actualizar.",
+  "description": "Eagle Island 0.2.4 · Tema continuo al abrir y cerrar la isla. Desactiva el paquete y cierra JinSB antes de actualizar.",
   "packages": [
     {
       "id": "com.leonardobaptiste.eagleisland",
       "name": "Eagle Island",
-      "version": "0.2.3",
+      "version": "0.2.4",
       "author": "Leonardo Baptiste",
-      "description": "Eagle en blanco y negro, con luz difusa y fondo oscuro bajo los controles. El color vuelve suavemente al estabilizarse la isla.",
+      "description": "Corrección del parpadeo al expandir y contraer la isla. El degradado acompaña el cambio de tamaño y conserva la luz durante el gesto.",
       "section": "Dynamic Island",
       "only": "bar",
-      "file": "packages/com.leonardobaptiste.eagleisland-0.2.3.json",
-      "sha256": "685ac2a7cb8604846aa3bfef8cb739fec60c249ee02bab6a120a76037de66b87"
+      "file": "packages/com.leonardobaptiste.eagleisland-0.2.4.json",
+      "sha256": "5f29aaa2c34e4af62f22b14e0887b7b938ac18a0b51d40232d14c2bbb0dc38a9"
     }
   ]
 }

@@ -1,0 +1,136 @@
+{
+  "id": "com.leonardobaptiste.eagleisland",
+  "name": "Eagle Island",
+  "version": "0.2.4",
+  "author": "Leonardo Baptiste",
+  "section": "Dynamic Island",
+  "only": "bar",
+  "description": "Corrección del parpadeo al expandir y contraer la isla. El degradado acompaña el cambio de tamaño y conserva la luz durante el gesto.",
+  "prefs": [
+    {
+      "key": "enableTheme",
+      "title": "Activar diseño 0.2.4",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "El tema sigue el tamaño visible de la isla. En reposo recupera el margen exterior. El efecto Eagle conserva el degradado al abrir y cerrar la música."
+    },
+    {
+      "key": "style",
+      "title": "Efecto",
+      "kind": "choice",
+      "default": "Aura",
+      "options": [
+        "Eagle",
+        "Aura",
+        "Órbita"
+      ]
+    },
+    {
+      "kind": "note",
+      "title": "Eagle usa su propio degradado blanco y negro con luz difusa. El color, el borde y la opacidad personalizables son para Aura y Órbita."
+    },
+    {
+      "key": "fill",
+      "title": "Color completo",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "innerActive",
+      "title": "Color interior en actividades",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "Con Color completo, limita la pintura al interior de la actividad y de la burbuja. El contorno propio de iOS puede seguir visible."
+    },
+    {
+      "key": "color",
+      "title": "Color de la isla",
+      "kind": "choice",
+      "default": "Cian",
+      "options": [
+        "Cian",
+        "Violeta",
+        "Rosa",
+        "Verde",
+        "Blanco"
+      ]
+    },
+    {
+      "key": "fillOpacity",
+      "title": "Opacidad del fondo",
+      "kind": "slider",
+      "default": 100,
+      "min": 25,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "borderWidth",
+      "title": "Grosor del borde exterior",
+      "kind": "slider",
+      "default": 8,
+      "min": 4,
+      "max": 14,
+      "step": 1
+    },
+    {
+      "key": "growth",
+      "title": "Presencia en reposo",
+      "kind": "slider",
+      "default": 6,
+      "min": 0,
+      "max": 12,
+      "step": 1
+    },
+    {
+      "key": "rimCoverage",
+      "title": "Cobertura exterior (pt)",
+      "kind": "slider",
+      "min": 0,
+      "max": 2,
+      "step": 0.5,
+      "default": 1
+    },
+    {
+      "key": "intensity",
+      "title": "Brillo exterior",
+      "kind": "slider",
+      "default": 100,
+      "min": 35,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "duration",
+      "title": "Ciclo del efecto (segundos)",
+      "kind": "slider",
+      "default": 2.4,
+      "min": 0.8,
+      "max": 5,
+      "step": 0.2
+    },
+    {
+      "key": "ambient",
+      "title": "Animación continua",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "reduceMotion",
+      "title": "Reducir movimiento",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "La cámara y los sensores físicos siguen negros. Si no hay una superficie compatible, la isla conserva el aspecto de iOS."
+    }
+  ],
+  "script": "// SPDX-License-Identifier: MIT\n// Eagle Island 0.2.4 — decorative Core Animation layers only.\n// The native single-content container must never acquire a second UIView.\n(() => {\n  \"use strict\";\n  const ID = \"com.leonardobaptiste.eagleisland\";\n  const MAX_SURFACES = 8, MAX_PENDING = 16;\n  const SCALE = Math.max(1, Math.min(4, Number(device.scale) || 3));\n  // One bounded series per moving surface. Never poll an idle island.\n  const TRACK_SAMPLES = 30, TAIL_DELAYS = [0.04, 0.055, 0.075, 0.10, 0.15, 0.24];\n  const COMPACT_STOPS = [0, 0.048, 0.103, 0.167, 0.239, 0.316, 0.407, 0.501, 0.595, 0.69];\n  const EXPANDED_STOPS = [0, 0.055, 0.115, 0.18, 0.25, 0.33, 0.43, 0.54, 0.64, 0.73];\n  const NAMES = [\n    \"SBSystemApertureBackgroundView\", \"_SBSystemApertureBackgroundView\",\n    \"SBSystemApertureContainerView\", \"_SBSystemApertureContainerView\"\n  ];\n  const EXCLUDED = [\n    \"SBSystemApertureContainerViewContentView\", \"_SBSystemApertureContainerViewContentView\"\n  ];\n  const records = [], hookedNames = [];\n  let enabled = true, busy = false, faulted = false, revision = 0, warnedLimit = false;\n  let initialized = false, rendering = false, pending = null;\n  let ink, Gradient, stops, shades;\n  let Layer, Shape, Bezier, Animation, Timing, Transaction, Window, excluded, colors, clear, settings;\n\n  function initialize() {\n    if (initialized) return hookedNames.length > 0;\n    Layer = cls(\"CALayer\");\n    Shape = cls(\"CAShapeLayer\");\n    Bezier = cls(\"UIBezierPath\");\n    Animation = cls(\"CABasicAnimation\");\n    Timing = cls(\"CAMediaTimingFunction\");\n    Transaction = cls(\"CATransaction\");\n    Window = cls(\"SBSystemApertureWindow\");\n    const Color = cls(\"UIColor\");\n    if (!Layer || !Color || !Shape || !Bezier || !Animation || !Timing || !Transaction || !Window) return false;\n    excluded = EXCLUDED.map(name => cls(name)).filter(Boolean);\n    colors = {\n      Cian: Color.colorWithRed_green_blue_alpha_(0.10, 0.78, 1, 1),\n      Violeta: Color.colorWithRed_green_blue_alpha_(0.62, 0.25, 1, 1),\n      Rosa: Color.colorWithRed_green_blue_alpha_(1, 0.16, 0.62, 1),\n      Verde: Color.colorWithRed_green_blue_alpha_(0.42, 1, 0.24, 1),\n      Blanco: Color.whiteColor()\n    };\n    clear = Color.clearColor();\n    initialized = true;\n    for (const name of NAMES) {\n      if (!cls(name) || !hook(name, \"layoutSubviews\", observe)) continue;\n      hookedNames.push(name);\n      hook(name, \"didMoveToWindow\", observe);\n    }\n    return hookedNames.length > 0;\n  }\n\n  function number(key, fallback, min, max) {\n    const raw = pref(key);\n    const value = raw == null ? fallback : Number(raw);\n    return Math.max(min, Math.min(max, Number.isFinite(value) ? value : fallback));\n  }\n  function readSettings() {\n    const style = pref(\"style\");\n    const eagle = style === \"Eagle\";\n    if (eagle && !ink) prepareEagle();\n    settings = {\n      eagle,\n      color: colors[pref(\"color\")] || colors.Cian,\n      orbit: style === \"Órbita\",\n      fill: eagle || pref(\"fill\") !== false,\n      innerActive: eagle || pref(\"innerActive\") !== false,\n      fillOpacity: eagle ? 1 : number(\"fillOpacity\", 100, 25, 100) / 100,\n      intensity: number(\"intensity\", 100, 35, 100) / 100,\n      // New keys deliberately avoid carrying forward the old 2pt line/inset.\n      width: number(\"borderWidth\", 8, 4, 14),\n      growth: number(\"growth\", 6, 0, 12),\n      duration: number(\"duration\", 2.4, 0.8, 5),\n      ambient: !!pref(\"ambient\"), reduceMotion: !!pref(\"reduceMotion\")\n    };\n    // Extend the solid color equally inward and outward without moving the\n    // center of the orbit. Respect the existing size limits and outline-only mode.\n    const margin = Math.min(settings.growth, settings.width);\n    const extra = settings.fill ? Math.min(number(\"rimCoverage\", 1, 0, 2),\n      (14 - settings.width) / 2, 12 - margin) : 0;\n    settings.growth = margin + extra;\n    settings.width += 2 * extra;\n    revision++;\n  }\n  function transaction(fn) {\n    Transaction.begin();\n    try { Transaction.setDisableActions_(true); fn(); }\n    finally { Transaction.commit(); }\n  }\n  function ownLayers(record) {\n    return [record.fillLayer, record.root, record.dots, record.gradient, record.shade, record.light].filter(Boolean);\n  }\n  function clearAnimations(record) {\n    for (const layer of ownLayers(record)) layer.removeAllAnimations();\n  }\n  function detach(record) {\n    record.ticket = null;\n    record.observed = null;\n    record.tracking = false;\n    record.probes = 0;\n    record.missing = 0;\n    let failure;\n    for (const layer of ownLayers(record)) {\n      try { layer.removeAllAnimations(); } catch (error) { failure = failure || error; }\n    }\n    for (const layer of [record.fillLayer, record.root]) {\n      try { layer.removeFromSuperlayer(); } catch (error) { failure = failure || error; }\n    }\n    record.host = null; record.geometry = null; record.revision = -1;\n    if (failure) throw failure;\n  }\n  function stop() {\n    rendering = false; pending = null;\n    for (const record of records) {\n      try { detach(record); } catch (error) { log(\"Eagle Island: retirada:\", String(error)); }\n    }\n  }\n  function safely(fn) {\n    if (busy || faulted) return;\n    busy = true;\n    try { fn(); }\n    catch (error) { faulted = true; stop(); log(\"Eagle Island pausado:\", String(error)); }\n    finally { busy = false; }\n  }\n  function decorative(suffix) {\n    const layer = Layer.layer();\n    layer.setName_(ID + suffix);\n    layer.setContentsScale_(SCALE);\n    whenGone(layer, \"removeFromSuperlayer\", 0);\n    return layer;\n  }\n  function makeRecord() {\n    const fillLayer = decorative(\".fill\"), root = decorative(\".border\");\n    fillLayer.setZPosition_(-1);\n    root.setZPosition_(1);\n    root.setMasksToBounds_(false);\n    root.setShadowOffset_([0, 0]);\n    fillLayer.setMasksToBounds_(true);\n    const dots = Shape.layer();\n    dots.setName_(ID + \".dots\");\n    dots.setFillColor_(clear.CGColor());\n    dots.setContentsScale_(SCALE);\n    dots.setLineCap_(\"round\");\n    dots.setLineDashPattern_([2, 10]);\n    root.addSublayer_(dots);\n    const record = { root, fillLayer, dots, host: null,\n      geometry: null, revision: -1, lastPulse: -Infinity, ticket: null,\n      tracking: false, observed: null, probes: 0, missing: 0 };\n    records.push(record);\n    return record;\n  }\n  function prune() {\n    for (const record of records) {\n      if (record.host && (!record.host.window() || record.host.isHidden() || Number(record.host.alpha()) <= 0.01)) detach(record);\n    }\n  }\n  function findRecord(host) {\n    return records.find(record => record.host && record.host.isEqual_(host));\n  }\n  function geometry(host) {\n    if (host.isHidden() || Number(host.alpha()) <= 0.01) return null;\n    const window = host.window();\n    if (!window || !window.isKindOfClass_(Window)) return null;\n    return shape(host.bounds(), Number(host.layer().cornerRadius()));\n  }\n  function shape(b, rawRadius) {\n    if (!Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite)) return null;\n    const [x, y, width, height] = b;\n    const maxWidth = Math.max(Number(device.width) || 440, Number(device.height) || 956);\n    // Include small circular recording/secondary activities; exclude full screens.\n    if (width < 18 || height < 18 || width > maxWidth || height > 360 || width < height * 0.6) return null;\n    const radius = rawRadius > 0 && Number.isFinite(rawRadius)\n      ? Math.min(rawRadius, width / 2, height / 2)\n      : Math.min(width / 2, height / 2, height > 64 ? 42 : height / 2);\n    // This is a size heuristic, not an application or audio classifier.\n    const activity = width < 80 || width > 140 || height > 48;\n    const pill = Math.abs(radius - Math.min(width, height) / 2) <= 0.5 / SCALE;\n    return { x, y, width, height, radius, rawRadius, activity, pill };\n  }\n  function changed(a, b) {\n    return !a || a.activity !== b.activity || a.pill !== b.pill\n      || (a.height !== b.height && Math.min(a.height, b.height) < 100 && Math.max(a.height, b.height) > 48)\n      || [\"x\", \"y\", \"width\", \"height\", \"radius\"]\n      .some(key => Math.abs(a[key] - b[key]) > 0.5 / SCALE);\n  }\n  // Presentation bounds are in the local coordinates of the host. Copy\n  // geometry only. A presentation layer is a snapshot, never a paint target.\n  function presentedShape(host) {\n    const visible = host.layer().presentationLayer();\n    if (!visible) return null;\n    const radius = Number(visible.cornerRadius());\n    return Number.isFinite(radius) ? shape(visible.bounds(), radius) : null;\n  }\n  function diverges(a, b) {\n    return [\"x\", \"y\", \"width\", \"height\", \"rawRadius\"].some(k => Math.abs(a[k] - b[k]) > 0.5);\n  }\n  function scheduleCheck(record) {\n    if (record.ticket || record.probes >= TRACK_SAMPLES + TAIL_DELAYS.length) return;\n    const ticket = {};\n    record.ticket = ticket;\n    const n = record.probes++;\n    after(n < TRACK_SAMPLES ? 1 / 45 : TAIL_DELAYS[n - TRACK_SAMPLES], () => {\n      if (record.ticket !== ticket || !record.host || !enabled || !rendering || faulted) return;\n      record.ticket = null;\n      safely(() => {\n        // This is an already-admitted surface. Native layout events handle\n        // discovery and hierarchy changes, not each animation sample.\n        const host = record.host;\n        const target = geometry(host);\n        if (target) paint(record, host, target, false, true);\n        else detach(record);\n      });\n    });\n  }\n  function follow(record, host, target, fromCheck) {\n    const visible = presentedShape(host);\n    const jump = record.observed && diverges(record.observed, target);\n    record.observed = target;\n    if (!fromCheck && (jump || !record.ticket)) record.probes = 0;\n    if (jump || visible) record.missing = 0;\n    if (visible && diverges(visible, target)) {\n      record.tracking = true;\n      return visible;\n    }\n    if (!visible && record.geometry && (jump || record.tracking) &&\n        record.missing < 2 && record.probes < TRACK_SAMPLES + TAIL_DELAYS.length) {\n      // iOS can briefly omit the presentation tree. During two samples\n      // retain an interior footprint that fits both sizes, never a blank.\n      record.missing++;\n      record.tracking = true;\n      const last = record.geometry;\n      if (last.width <= target.width && last.height <= target.height) {\n        // Do not change the radius of an expanding island on a dropped sample.\n        return shape([target.x, target.y, last.width, last.height], last.radius);\n      }\n      if (target.width <= last.width && target.height <= last.height) return target;\n      const width = Math.min(last.width, target.width);\n      const height = Math.min(last.height, target.height);\n      return shape([target.x, target.y, width, height], Math.max(last.radius, target.radius)) || target;\n    }\n    record.tracking = false;\n    record.ticket = null;\n    record.probes = 0;\n    record.missing = 0;\n    return target;\n  }\n  function numeric(layer, key, from, to, duration, repeat, reverse) {\n    const animation = Animation.animationWithKeyPath_(key);\n    animation.setFromValue_(from); animation.setToValue_(to);\n    animation.setDuration_(duration); animation.setRepeatCount_(repeat);\n    animation.setAutoreverses_(!!reverse);\n    animation.setTimingFunction_(Timing.functionWithName_(reverse || key === \"opacity\" || settings.eagle ? \"easeInEaseOut\" : \"linear\"));\n    layer.addAnimation_forKey_(animation, ID + \".\" + key);\n  }\n  function spin(record, continuous) {\n    numeric(record.dots, \"lineDashPhase\", 0, -12, settings.duration / 4,\n      continuous ? 1000000 : 4, false);\n  }\n  // A gradient's colors must be native CGColor objects. The numeric pointer\n  // returned by a raw CGColor getter is NOT an object inside a JS array.\n  // Read back the typed layer property through KVC, using an unattached layer.\n  function prepareEagle() {\n    const Color = cls(\"UIColor\");\n    ink = Color.colorWithRed_green_blue_alpha_(0, 0, 0, 1);\n    try {\n      Gradient = cls(\"CAGradientLayer\");\n      const Value = cls(\"NSValue\");\n      if (Gradient && Value) {\n        const swatch = Layer.layer();\n        function nativeColor(v, alpha) {\n          const color = Color.colorWithRed_green_blue_alpha_(v, v, v, alpha);\n          swatch.setBackgroundColor_(color.CGColor());\n          return swatch.valueForKey_(\"backgroundColor\");\n        }\n        const palette = [1, 0.935, 0.75, 0.525, 0.325, 0.19, 0.105, 0.05, 0.015, 0]\n          .map(v => nativeColor(v, 1));\n        const shade = [0, 0.1, 0.48, 0.79, 0.89, 0.94].map(alpha => nativeColor(0, alpha));\n        if (palette.concat(shade).every(stop => stop && typeof stop === \"object\" && !stop.isKindOfClass_(Value))) {\n          stops = palette;\n          shades = shade;\n        }\n      }\n    } catch (_) { stops = null; }\n    if (!stops) log(\"Eagle Island: degradado no disponible, se usará el fondo negro con luz difusa.\");\n  }\n  function addEagle(record) {\n    if (stops) {\n      const gradient = Gradient.layer();\n      gradient.setName_(ID + \".gradient\");\n      gradient.setContentsScale_(SCALE);\n      gradient.setColors_(stops);\n      gradient.setStartPoint_([-0.03, 0.33]);\n      gradient.setEndPoint_([1, 0.54]);\n      record.fillLayer.addSublayer_(gradient);\n      record.gradient = gradient;\n      // Keep the expanded player's elapsed time legible on the bright side.\n      // This shading stays below all of the native artwork and labels.\n      const shade = Gradient.layer();\n      shade.setName_(ID + \".shade\");\n      shade.setContentsScale_(SCALE);\n      shade.setColors_(shades);\n      shade.setLocations_([0, 0.28, 0.43, 0.54, 0.68, 1]);\n      shade.setStartPoint_([0.5, 0]);\n      shade.setEndPoint_([0.5, 1]);\n      record.fillLayer.addSublayer_(shade);\n      record.shade = shade;\n    }\n    // Only the blurred white shadow enters the clipped background. The\n    // emitting shape itself sits below the bottom edge, away from controls.\n    const light = Layer.layer();\n    light.setName_(ID + \".light\");\n    light.setContentsScale_(SCALE);\n    light.setBackgroundColor_(colors.Blanco.CGColor());\n    light.setShadowColor_(colors.Blanco.CGColor());\n    light.setShadowOpacity_(0.54);\n    record.fillLayer.addSublayer_(light);\n    record.light = light;\n  }\n  function layoutEagle(record, width, height, enter) {\n    // Finish in pure black before reaching the native audio waveform.\n    if (record.gradient) {\n      record.gradient.setFrame_([0, 0, width, height]);\n      record.shade.setFrame_([0, 0, width, height]);\n      // Blend the two finishes continuously, including a gesture that\n      // reverses in the middle. No hard switch as height crosses 64pt.\n      const t = Math.max(0, Math.min(1, (height - 48) / 52));\n      const blend = t * t * (3 - 2 * t);\n      if (record.blend !== blend) {\n        record.shade.setHidden_(blend === 0);\n        record.shade.setOpacity_(blend);\n        record.gradient.setLocations_(blend === 0 ? COMPACT_STOPS : blend === 1 ? EXPANDED_STOPS :\n          COMPACT_STOPS.map((v, i) => v + (EXPANDED_STOPS[i] - v) * blend));\n        record.blend = blend;\n      }\n    }\n    const r = Math.min(66, width * 0.18, height * 0.42);\n    record.light.setFrame_([width * 0.11, height + 1, width * 0.34, 2 * r]);\n    record.light.setCornerRadius_(Math.min(width * 0.17, r));\n    record.light.setShadowOffset_([-0.025 * width, -0.15 * r]);\n    record.light.setShadowRadius_(r);\n    if (enter && !settings.reduceMotion) {\n      if (record.gradient) numeric(record.gradient, \"opacity\", 0.85, 1, 0.32, 0, false);\n      numeric(record.light, \"shadowRadius\", 0.45 * r, r, 0.32, 0, false);\n    }\n  }\n  function applyStyle(record, inside) {\n    clearAnimations(record);\n    if (settings.eagle && !record.light) addEagle(record);\n    if (record.gradient) record.gradient.setHidden_(!settings.eagle);\n    if (record.shade && !settings.eagle) record.shade.setHidden_(true);\n    if (record.light) record.light.setHidden_(!settings.eagle);\n    record.eagle = settings.eagle;\n    record.inside = inside;\n    record.blend = null;\n    const color = (settings.eagle ? ink : settings.color).CGColor();\n    // Fill is kept below native subviews and never fades with the decorative pulse.\n    record.fillLayer.setBackgroundColor_(color);\n    record.fillLayer.setOpacity_(settings.fillOpacity);\n    record.fillLayer.setHidden_(!settings.fill);\n    // Saved low intensity values must not let the black backdrop show through\n    // a full-color rim. With fill disabled retain independent outline opacity.\n    record.root.setOpacity_(settings.fill ? 1 : settings.intensity);\n    record.root.setMasksToBounds_(inside);\n    record.root.setBorderColor_(color);\n    record.root.setBorderWidth_(settings.eagle ? 0 : inside ? 2 : settings.width);\n    record.root.setShadowColor_(color);\n    record.root.setShadowOpacity_(settings.eagle || inside ? 0 : 0.75 * (settings.fill ? settings.intensity : 1));\n    record.root.setShadowRadius_(6);\n    record.dots.setLineWidth_(inside ? 2 : Math.max(2, settings.width * 0.4));\n    // White dots remain legible on every filled palette, including cyan/green.\n    record.dots.setStrokeColor_(colors.Blanco.CGColor());\n    record.dots.setHidden_(!settings.orbit);\n    record.dots.setLineDashPhase_(0);\n    record.revision = revision;\n    if (!settings.eagle && settings.ambient && !settings.reduceMotion) {\n      if (!inside) numeric(record.root, \"shadowRadius\", 6, 12, settings.duration / 2, 1000000, true);\n      if (settings.orbit) spin(record, true);\n    }\n  }\n  function pulse(record, inside) {\n    if (settings.eagle || settings.reduceMotion || settings.ambient) return;\n    const now = Date.now();\n    if (now - record.lastPulse < 180) return;\n    record.lastPulse = now;\n    // Neither the full background nor the persistent thick border blinks off.\n    if (!inside) numeric(record.root, \"shadowRadius\", 6, 13, 0.16, 1, true);\n    if (settings.orbit) spin(record, false);\n  }\n  function setGeometry(record, g, inside, enter) {\n    // Underpaint the entire outline with the same curve. The existing native\n    // activity content remains between these two decorative layers.\n    const grow = inside ? 0 : settings.growth;\n    const width = g.width + grow * 2, height = g.height + grow * 2;\n    const frame = [g.x - grow, g.y - grow, width, height];\n    // Use a true semicircle near the maximum radius, including on fractional\n    // sizes. A fully rounded continuous corner can leave ticks at each pole.\n    const curve = g.pill ? \"circular\" : \"continuous\";\n    for (const layer of [record.fillLayer, record.root]) {\n      if (record.curve !== curve && layer.respondsToSelector_(\"setCornerCurve:\")) layer.setCornerCurve_(curve);\n      layer.setFrame_(frame);\n      layer.setCornerRadius_(g.radius + grow);\n    }\n    record.curve = curve;\n    if (settings.eagle) layoutEagle(record, width, height, enter);\n    if (settings.orbit) {\n      // CALayer draws the 2pt border above its children. Clear it by\n      // half the dash width plus 1.5 physical pixels for antialiasing.\n      const inset = inside ? 3 + 1.5 / SCALE : Math.max(1, settings.width / 2);\n      const path = Bezier.bezierPathWithRoundedRect_cornerRadius_(\n        [inset, inset, width - inset * 2, height - inset * 2], Math.max(0, g.radius + grow - inset));\n      record.dots.setFrame_([0, 0, width, height]);\n      record.dots.setPath_(path.CGPath());\n    }\n    record.geometry = g;\n  }\n  function paint(record, host, target, mounting, fromCheck) {\n    const wasTracking = record.tracking;\n    const g = follow(record, host, target, fromCheck);\n    const inside = settings.fill && settings.innerActive && (record.tracking || g.activity);\n    const restyled = record.revision !== revision || record.inside !== inside;\n    const moved = changed(record.geometry, g);\n    const settled = wasTracking && !record.tracking;\n    if (mounting || moved || restyled || settled) {\n      transaction(() => {\n        const enter = mounting || !record.eagle;\n        if (restyled) applyStyle(record, inside);\n        setGeometry(record, g, inside, enter);\n        if (mounting) {\n          const surface = host.layer();\n          surface.insertSublayer_atIndex_(record.fillLayer, 0);\n          surface.addSublayer_(record.root);\n        } else if (!record.tracking && (moved || settled)) {\n          pulse(record, inside);\n        }\n      });\n    }\n    if (record.tracking) scheduleCheck(record);\n  }\n  function update(host) {\n    // A superclass can report an instance of the excluded class. Fail closed\n    // before requesting geometry or adding even a standalone layer to it.\n    if (excluded.some(type => host.isKindOfClass_(type))) return;\n    let record = findRecord(host);\n    const g = geometry(host);\n    if (!g) { if (record) detach(record); return; }\n    // Prefer the individual, most-specific compatible surfaces. Sibling circles\n    // and capsules remain separate instead of a shared ancestor swallowing them.\n    for (const other of records) {\n      if (other === record || !other.host) continue;\n      if (other.host.isDescendantOfView_(host)) {\n        if (record) detach(record);\n        return;\n      }\n    }\n    for (const other of records) {\n      if (other !== record && other.host && host.isDescendantOfView_(other.host)) detach(other);\n    }\n    const mounting = !record;\n    if (mounting) {\n      record = records.find(item => !item.host);\n      if (!record && records.length < MAX_SURFACES) record = makeRecord();\n      if (!record) {\n        if (!warnedLimit) log(\"Eagle Island: límite de ocho superficies alcanzado.\");\n        warnedLimit = true; return;\n      }\n      record.host = host;\n      record.lastPulse = -Infinity;\n    }\n    paint(record, host, g, mounting, false);\n  }\n  function refresh() {\n    prune();\n    for (const name of hookedNames) for (const host of views(name)) update(host);\n  }\n  // The native callbacks only forward the original method and queue work.\n  // Multiple layout events share a single task. Its identity invalidates\n  // delayed work across disable, preference changes, failure and re-enable.\n  function observe(self, orig) {\n    const result = orig();\n    if (!rendering || !enabled || faulted || busy) return result;\n    if (pending) {\n      if (pending.hosts.length < MAX_PENDING) pending.hosts.push(self);\n      else pending.rescan = true;\n      return result;\n    }\n    const batch = { hosts: [self], rescan: false };\n    pending = batch;\n    after(0.02, () => {\n      if (pending !== batch || !rendering || !enabled || faulted) return;\n      pending = null;\n      safely(() => {\n        if (batch.rescan) { refresh(); return; }\n        prune();\n        const seen = [];\n        for (const host of batch.hosts) {\n          if (seen.some(other => other.isEqual_(host))) continue;\n          seen.push(host);\n          update(host);\n        }\n      });\n    });\n    return result;\n  }\n  function configure() {\n    pending = null;\n    if (!enabled || pref(\"enableTheme\") !== true) {\n      if (rendering) stop();\n      return;\n    }\n    if (!initialize()) {\n      log(\"Eagle Island 0.2.4: sin superficie compatible. Se conserva la isla de iOS.\");\n      return;\n    }\n    readSettings();\n    rendering = true;\n    refresh();\n    if (!records.some(r => r.host)) log(\"Eagle Island 0.2.4: en espera de una superficie compatible.\");\n  }\n  onPrefs(() => safely(configure));\n  onSwitch(on => {\n    enabled = !!on;\n    if (!enabled) { stop(); return; }\n    faulted = false;\n    safely(configure);\n  });\n  safely(configure);\n})();\n"
+}

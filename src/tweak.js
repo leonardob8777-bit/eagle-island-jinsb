@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: MIT
-// Eagle Island 0.2.3 — decorative Core Animation layers only.
+// Eagle Island 0.2.4 — decorative Core Animation layers only.
 // The native single-content container must never acquire a second UIView.
 (() => {
   "use strict";
   const ID = "com.leonardobaptiste.eagleisland";
   const MAX_SURFACES = 8, MAX_PENDING = 16;
   const SCALE = Math.max(1, Math.min(4, Number(device.scale) || 3));
-  const SETTLE_DELAYS = [0.06, 0.08, 0.11, 0.14, 0.18, 0.24, 0.32];
+  // One bounded series per moving surface. Never poll an idle island.
+  const TRACK_SAMPLES = 30, TAIL_DELAYS = [0.04, 0.055, 0.075, 0.10, 0.15, 0.24];
+  const COMPACT_STOPS = [0, 0.048, 0.103, 0.167, 0.239, 0.316, 0.407, 0.501, 0.595, 0.69];
+  const EXPANDED_STOPS = [0, 0.055, 0.115, 0.18, 0.25, 0.33, 0.43, 0.54, 0.64, 0.73];
   const NAMES = [
     "SBSystemApertureBackgroundView", "_SBSystemApertureBackgroundView",
     "SBSystemApertureContainerView", "_SBSystemApertureContainerView"
@@ -95,9 +98,9 @@
   function detach(record) {
     record.ticket = null;
     record.observed = null;
-    record.suspended = false;
+    record.tracking = false;
     record.probes = 0;
-    record.quietUntil = 0;
+    record.missing = 0;
     let failure;
     for (const layer of ownLayers(record)) {
       try { layer.removeAllAnimations(); } catch (error) { failure = failure || error; }
@@ -144,7 +147,7 @@
     root.addSublayer_(dots);
     const record = { root, fillLayer, dots, host: null,
       geometry: null, revision: -1, lastPulse: -Infinity, ticket: null,
-      suspended: false, observed: null, probes: 0, quietUntil: 0 };
+      tracking: false, observed: null, probes: 0, missing: 0 };
     records.push(record);
     return record;
   }
@@ -160,13 +163,14 @@
     if (host.isHidden() || Number(host.alpha()) <= 0.01) return null;
     const window = host.window();
     if (!window || !window.isKindOfClass_(Window)) return null;
-    const b = host.bounds();
+    return shape(host.bounds(), Number(host.layer().cornerRadius()));
+  }
+  function shape(b, rawRadius) {
     if (!Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite)) return null;
     const [x, y, width, height] = b;
     const maxWidth = Math.max(Number(device.width) || 440, Number(device.height) || 956);
     // Include small circular recording/secondary activities; exclude full screens.
     if (width < 18 || height < 18 || width > maxWidth || height > 360 || width < height * 0.6) return null;
-    const rawRadius = Number(host.layer().cornerRadius());
     const radius = rawRadius > 0 && Number.isFinite(rawRadius)
       ? Math.min(rawRadius, width / 2, height / 2)
       : Math.min(width / 2, height / 2, height > 64 ? 42 : height / 2);
@@ -176,45 +180,71 @@
     return { x, y, width, height, radius, rawRadius, activity, pill };
   }
   function changed(a, b) {
-    return !a || a.activity !== b.activity || a.pill !== b.pill || (a.height > 64) !== (b.height > 64)
+    return !a || a.activity !== b.activity || a.pill !== b.pill
+      || (a.height !== b.height && Math.min(a.height, b.height) < 100 && Math.max(a.height, b.height) > 48)
       || ["x", "y", "width", "height", "radius"]
       .some(key => Math.abs(a[key] - b[key]) > 0.5 / SCALE);
   }
-  // Core Animation can have the final model size long before the visible
-  // island arrives there. Never retain the presentation object or its frame.
-  function presentationState(host, g) {
+  // Presentation bounds are in the local coordinates of the host. Copy
+  // geometry only. A presentation layer is a snapshot, never a paint target.
+  function presentedShape(host) {
     const visible = host.layer().presentationLayer();
-    if (!visible) return "unknown";
-    const b = visible.bounds();
-    if (!Array.isArray(b) || b.length !== 4 || !b.every(Number.isFinite)) return "moving";
-    if ([g.x, g.y, g.width, g.height].some((v, i) => Math.abs(v - b[i]) > 0.5)) return "moving";
+    if (!visible) return null;
     const radius = Number(visible.cornerRadius());
-    return Number.isFinite(radius) && Number.isFinite(g.rawRadius) &&
-      Math.abs(radius - g.rawRadius) > 0.5 ? "moving" : "settled";
+    return Number.isFinite(radius) ? shape(visible.bounds(), radius) : null;
+  }
+  function diverges(a, b) {
+    return ["x", "y", "width", "height", "rawRadius"].some(k => Math.abs(a[k] - b[k]) > 0.5);
   }
   function scheduleCheck(record) {
-    if (record.ticket || record.probes >= SETTLE_DELAYS.length) return;
+    if (record.ticket || record.probes >= TRACK_SAMPLES + TAIL_DELAYS.length) return;
     const ticket = {};
     record.ticket = ticket;
-    after(SETTLE_DELAYS[record.probes++], () => {
+    const n = record.probes++;
+    after(n < TRACK_SAMPLES ? 1 / 45 : TAIL_DELAYS[n - TRACK_SAMPLES], () => {
       if (record.ticket !== ticket || !record.host || !enabled || !rendering || faulted) return;
       record.ticket = null;
-      safely(() => update(record.host, true));
+      safely(() => {
+        // This is an already-admitted surface. Native layout events handle
+        // discovery and hierarchy changes, not each animation sample.
+        const host = record.host;
+        const target = geometry(host);
+        if (target) paint(record, host, target, false, true);
+        else detach(record);
+      });
     });
   }
-  function needsPause(record, host, g, fromCheck) {
-    const previous = record.observed;
-    const jump = previous && (previous.activity !== g.activity ||
-      ["x", "y", "width", "height", "radius"].some(k => Math.abs(previous[k] - g[k]) > 0.5));
-    const state = presentationState(host, g);
-    record.observed = g;
-    if (jump) {
-      // A second native size update can interrupt the first animation. With
-      // no presentation tree use a longer quiet period before restoring color.
-      record.quietUntil = Date.now() + (state === "unknown" ? 220 : 50);
+  function follow(record, host, target, fromCheck) {
+    const visible = presentedShape(host);
+    const jump = record.observed && diverges(record.observed, target);
+    record.observed = target;
+    if (!fromCheck && (jump || !record.ticket)) record.probes = 0;
+    if (jump || visible) record.missing = 0;
+    if (visible && diverges(visible, target)) {
+      record.tracking = true;
+      return visible;
     }
-    if (!fromCheck && !record.ticket) record.probes = 0;
-    return state === "moving" || Date.now() < record.quietUntil;
+    if (!visible && record.geometry && (jump || record.tracking) &&
+        record.missing < 2 && record.probes < TRACK_SAMPLES + TAIL_DELAYS.length) {
+      // iOS can briefly omit the presentation tree. During two samples
+      // retain an interior footprint that fits both sizes, never a blank.
+      record.missing++;
+      record.tracking = true;
+      const last = record.geometry;
+      if (last.width <= target.width && last.height <= target.height) {
+        // Do not change the radius of an expanding island on a dropped sample.
+        return shape([target.x, target.y, last.width, last.height], last.radius);
+      }
+      if (target.width <= last.width && target.height <= last.height) return target;
+      const width = Math.min(last.width, target.width);
+      const height = Math.min(last.height, target.height);
+      return shape([target.x, target.y, width, height], Math.max(last.radius, target.radius)) || target;
+    }
+    record.tracking = false;
+    record.ticket = null;
+    record.probes = 0;
+    record.missing = 0;
+    return target;
   }
   function numeric(layer, key, from, to, duration, repeat, reverse) {
     const animation = Animation.animationWithKeyPath_(key);
@@ -293,10 +323,17 @@
     if (record.gradient) {
       record.gradient.setFrame_([0, 0, width, height]);
       record.shade.setFrame_([0, 0, width, height]);
-      record.shade.setHidden_(height <= 64);
-      record.gradient.setLocations_(height > 64
-        ? [0, 0.055, 0.115, 0.18, 0.25, 0.33, 0.43, 0.54, 0.64, 0.73]
-        : [0, 0.048, 0.103, 0.167, 0.239, 0.316, 0.407, 0.501, 0.595, 0.69]);
+      // Blend the two finishes continuously, including a gesture that
+      // reverses in the middle. No hard switch as height crosses 64pt.
+      const t = Math.max(0, Math.min(1, (height - 48) / 52));
+      const blend = t * t * (3 - 2 * t);
+      if (record.blend !== blend) {
+        record.shade.setHidden_(blend === 0);
+        record.shade.setOpacity_(blend);
+        record.gradient.setLocations_(blend === 0 ? COMPACT_STOPS : blend === 1 ? EXPANDED_STOPS :
+          COMPACT_STOPS.map((v, i) => v + (EXPANDED_STOPS[i] - v) * blend));
+        record.blend = blend;
+      }
     }
     const r = Math.min(66, width * 0.18, height * 0.42);
     record.light.setFrame_([width * 0.11, height + 1, width * 0.34, 2 * r]);
@@ -304,7 +341,7 @@
     record.light.setShadowOffset_([-0.025 * width, -0.15 * r]);
     record.light.setShadowRadius_(r);
     if (enter && !settings.reduceMotion) {
-      if (record.gradient) numeric(record.gradient, "opacity", 0, 1, 0.32, 0, false);
+      if (record.gradient) numeric(record.gradient, "opacity", 0.85, 1, 0.32, 0, false);
       numeric(record.light, "shadowRadius", 0.45 * r, r, 0.32, 0, false);
     }
   }
@@ -315,6 +352,8 @@
     if (record.shade && !settings.eagle) record.shade.setHidden_(true);
     if (record.light) record.light.setHidden_(!settings.eagle);
     record.eagle = settings.eagle;
+    record.inside = inside;
+    record.blend = null;
     const color = (settings.eagle ? ink : settings.color).CGColor();
     // Fill is kept below native subviews and never fades with the decorative pulse.
     record.fillLayer.setBackgroundColor_(color);
@@ -376,7 +415,30 @@
     }
     record.geometry = g;
   }
-  function update(host, fromCheck = false) {
+  function paint(record, host, target, mounting, fromCheck) {
+    const wasTracking = record.tracking;
+    const g = follow(record, host, target, fromCheck);
+    const inside = settings.fill && settings.innerActive && (record.tracking || g.activity);
+    const restyled = record.revision !== revision || record.inside !== inside;
+    const moved = changed(record.geometry, g);
+    const settled = wasTracking && !record.tracking;
+    if (mounting || moved || restyled || settled) {
+      transaction(() => {
+        const enter = mounting || !record.eagle;
+        if (restyled) applyStyle(record, inside);
+        setGeometry(record, g, inside, enter);
+        if (mounting) {
+          const surface = host.layer();
+          surface.insertSublayer_atIndex_(record.fillLayer, 0);
+          surface.addSublayer_(record.root);
+        } else if (!record.tracking && (moved || settled)) {
+          pulse(record, inside);
+        }
+      });
+    }
+    if (record.tracking) scheduleCheck(record);
+  }
+  function update(host) {
     // A superclass can report an instance of the excluded class. Fail closed
     // before requesting geometry or adding even a standalone layer to it.
     if (excluded.some(type => host.isKindOfClass_(type))) return;
@@ -406,42 +468,7 @@
       record.host = host;
       record.lastPulse = -Infinity;
     }
-    const pause = needsPause(record, host, g, fromCheck);
-    const returning = record.suspended && !pause;
-    const moved = changed(record.geometry, g);
-    const restyled = record.revision !== revision;
-    if (pause && record.suspended) { scheduleCheck(record); return; }
-    if (!pause && !returning && !moved && !restyled) return;
-    const inside = settings.fill && settings.innerActive && g.activity;
-    transaction(() => {
-      if (pause) {
-        // Hide BOTH decorations, including the orbit and glow. Do not paint
-        // the model's new rectangle over a still-animating UI.
-        record.suspended = true;
-        record.fillLayer.setHidden_(true);
-        record.root.setHidden_(true);
-        clearAnimations(record);
-      } else {
-        record.ticket = null;
-        record.probes = 0;
-        record.suspended = false;
-        const enter = mounting || returning || !record.eagle;
-        if (restyled || returning || record.geometry?.activity !== g.activity) applyStyle(record, inside);
-        setGeometry(record, g, inside, enter);
-        record.root.setHidden_(false);
-        if (returning && !settings.reduceMotion) {
-          if (settings.fill) numeric(record.fillLayer, "opacity", 0, settings.fillOpacity, 0.12, 0, false);
-          numeric(record.root, "opacity", 0, settings.fill ? 1 : settings.intensity, 0.12, 0, false);
-        }
-        if (moved && !mounting) pulse(record, inside);
-      }
-      if (mounting) {
-        const surface = host.layer();
-        surface.insertSublayer_atIndex_(record.fillLayer, 0);
-        surface.addSublayer_(record.root);
-      }
-    });
-    if (pause) scheduleCheck(record);
+    paint(record, host, g, mounting, false);
   }
   function refresh() {
     prune();
@@ -483,13 +510,13 @@
       return;
     }
     if (!initialize()) {
-      log("Eagle Island 0.2.3: sin superficie compatible. Se conserva la isla de iOS.");
+      log("Eagle Island 0.2.4: sin superficie compatible. Se conserva la isla de iOS.");
       return;
     }
     readSettings();
     rendering = true;
     refresh();
-    if (!records.some(r => r.host)) log("Eagle Island 0.2.3: en espera de una superficie compatible.");
+    if (!records.some(r => r.host)) log("Eagle Island 0.2.4: en espera de una superficie compatible.");
   }
   onPrefs(() => safely(configure));
   onSwitch(on => {
