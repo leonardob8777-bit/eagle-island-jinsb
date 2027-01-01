@@ -1,6 +1,6 @@
-# Eagle Island para JinSB · 0.1.0 experimental
+# Eagle Island para JinSB · 0.2.0 experimental
 
-Halo neón inspirado en Eagle, con estilos Aura y Órbita. El contorno está diseñado para acompañar los cambios de tamaño de la Isla Dinámica.
+Tema de color completo inspirado en Eagle, con estilos Aura y Órbita. Añade relleno bajo el contenido nativo, borde grueso permanente y seguimiento directo de superficies individuales, incluida la burbuja de grabación.
 
 ## Añadir la fuente
 
@@ -8,17 +8,17 @@ En **Sources** de JinSB, añade esta dirección:
 
 https://leonardob8777-bit.github.io/eagle-island-jinsb/repo.json
 
-Instala **Eagle Island** y actívalo desde **Tweaks** con la sesión habitual de JinSB funcionando. Elige estilo, color, intensidad, grosor y duración. Por defecto el movimiento reacciona a los cambios de tamaño; **Animación continua** lo mantiene entre cambios.
+Instala **Eagle Island** y actívalo desde **Tweaks** con la sesión habitual de JinSB funcionando. Activa **Color completo**. Los ajustes nuevos empiezan con fondo al 100%, grosor8 pt y presencia en reposo 6 pt. **Animación continua** mantiene brillo y órbita; el seguimiento geométrico no usa ese ciclo.
 
 [Vista previa interactiva](https://leonardob8777-bit.github.io/eagle-island-jinsb/) · La vista previa es una simulación sin conexión al teléfono.
 
 ## Estado
 
-**Experimental: todavía sin validación física en iPhone.** Pasan 17 pruebas del script con bridge simulado y 15 comprobaciones de contratos UIKit/Core Animation en simulador iOS 26.5. Esto no acredita el funcionamiento del bridge remoto ni de la isla en iOS 27.
+**Experimental: 0.2 pendiente de validación física en iPhone.** Corrige el satélite excluido, grosor reducido y retraso adicional observados en 0.1. Pasan 23 pruebas del script con bridge simulado y 23 contratos UIKit/Core Animation en simulador iOS 26.5. Esto no acredita el bridge remoto ni la isla en iOS 27. Los recortes físicos de cámara y sensores permanecen negros; los fondos/gain-maps y el clipping nativos pueden limitar el color completo o el margen en un dispositivo concreto.
 
 La reacción se basa en cambios de geometría. No clasifica aplicaciones ni analiza audio. Requiere una versión funcional de JinSB con Sources y Tweaks y una superficie compatible de Isla Dinámica; no habilita una isla en dispositivos que carecen de ella.
 
-Para retirarlo, apaga el tweak. Para cargar una actualización de código, cierra y vuelve a abrir JinSB y restablece su sesión; apagar y encender el paquete no recarga el script.
+**Tras actualizar desde 0.1.0, cierra JinSB por completo, vuelve a abrirlo y restablece su sesión** para cargar el código nuevo; apagar y encender el paquete no recarga el script. Para retirarlo, apaga el tweak.
 
 ## Código y licencia
 

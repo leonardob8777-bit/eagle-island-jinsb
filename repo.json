@@ -5,13 +5,13 @@
     {
       "id": "com.leonardobaptiste.eagleisland",
       "name": "Eagle Island",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": "Leonardo Baptiste",
-      "description": "Halo neón y órbita de puntos que acompañan la forma de la isla y reaccionan a sus cambios de tamaño. Versión experimental.",
+      "description": "Tema de color completo con borde grueso permanente, seguimiento directo y superficies separadas para actividades pequeñas. Experimental.",
       "section": "Dynamic Island",
       "only": "bar",
-      "file": "packages/com.leonardobaptiste.eagleisland-0.1.0.json",
-      "sha256": "13d5822141a712007e14ef9231694abb7b49890ad00fc89713cabd01012a12c5"
+      "file": "packages/com.leonardobaptiste.eagleisland-0.2.0.json",
+      "sha256": "6d90c9c1f37648c53d66a05062673b56b1cf22a698962395756afd3150b5b452"
     }
   ]
 }

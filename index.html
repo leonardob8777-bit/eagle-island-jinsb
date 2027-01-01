@@ -7,7 +7,7 @@
   <meta name="description" content="Vista previa interactiva de Eagle Island para JinSB. Simulación visual sin conexión al iPhone.">
   <title>Eagle Island · JinSB</title>
   <style>
-    :root{--bg:#080a0d;--panel:#101419;--line:#242c34;--text:#f1f5f8;--muted:#8f9ca9;--accent:#1ac7ff;--accent-rgb:26,199,255;--glow:.75;--speed:2.4s;--geometry:.62s;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-synthesis:none}
+    :root{--bg:#080a0d;--panel:#101419;--line:#242c34;--text:#f1f5f8;--muted:#8f9ca9;--accent:#1ac7ff;--accent-rgb:26,199,255;--glow:.75;--speed:2.4s;--geometry:.18s;--fill:1;--line-width:8px;--growth:6px;font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--text);background:var(--bg);font-synthesis:none}
     *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 78% 45%,rgba(var(--accent-rgb),.055),transparent 43%),var(--bg)}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}button{-webkit-tap-highlight-color:transparent}a{color:var(--accent)}
     .shell{max-width:1240px;margin:auto;padding:0 44px}.topbar{height:100px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff0e}.brand{display:flex;align-items:center;gap:13px}.brand-mark{width:34px;height:34px;display:grid;place-items:center;background:#182029;border:1px solid #34414e;border-radius:10px}.brand-mark svg{width:23px}.brand-name{font-weight:800;letter-spacing:-.5px;font-size:18px}.brand-name small{font-weight:400;color:var(--muted);font-size:12px;letter-spacing:.1px;margin-left:11px}.tag{font-size:10px;letter-spacing:1.7px;font-weight:700;color:#a5b2bf;border:1px solid var(--line);border-radius:30px;padding:8px 12px}.topbar .tag span{display:inline-block;width:5px;height:5px;background:var(--accent);border-radius:50%;margin-right:7px}
     main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:65px;padding:55px 0 47px;align-items:center}.eyebrow{display:flex;align-items:center;gap:9px;font-size:10px;letter-spacing:2.5px;font-weight:750;color:var(--accent);margin:0 0 17px}.eyebrow:before{content:"";width:21px;height:1px;background:var(--accent)}h1{font-size:clamp(40px,4.8vw,64px);line-height:1.03;letter-spacing:-3px;margin:0 0 20px;font-weight:750}h1 em{font-style:normal;color:var(--accent)}.intro{color:#a3afba;font-size:14px;line-height:1.8;max-width:405px;margin:0 0 21px}.notice{display:flex;align-items:center;gap:8px;font-size:10px;color:#e4c08c;background:#eebd6610;border:1px solid #eebd6629;border-radius:7px;padding:9px 11px;width:fit-content;margin-bottom:26px}.notice-dot{width:5px;height:5px;border-radius:50%;background:#edc084;flex-shrink:0}.controls{max-width:448px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(135deg,#131920ee,#0e1217ee);padding:21px 22px}.control-group+.control-group{margin-top:22px}.group-label{font-size:10px;font-weight:650;color:#b9c5d0;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.group-label .index{color:#586b7c;margin-right:7px;font-variant-numeric:tabular-nums}.group-label output{font-weight:400;font-size:10px;color:#7f94a6;font-variant-numeric:tabular-nums}.activities{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.activity-button{border:1px solid #2a343e;border-radius:9px;padding:10px 3px;background:#12181f;display:flex;align-items:center;flex-direction:column;gap:7px;min-height:62px;font-size:9px;color:#8294a4;transition:background .2s,border-color .2s,color .2s}.activity-button svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.activity-button[aria-pressed=true]{color:var(--accent);background:rgba(var(--accent-rgb),.08);border-color:rgba(var(--accent-rgb),.5)}.activity-button:hover{border-color:#536475}.color-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.swatches{display:flex;gap:11px}.swatch{width:26px;height:26px;position:relative;border-radius:50%;border:4px solid #11171e;background:var(--swatch);box-shadow:0 0 0 1px #2c3742;padding:0}.swatch[aria-pressed=true]{box-shadow:0 0 0 1.5px var(--swatch)}.swatch[aria-pressed=true]:after{content:"";position:absolute;width:4px;height:4px;background:#071016;border-radius:50%;left:7px;top:7px}.color-name{color:#8398a9;font-size:10px}.style-picker{display:flex;background:#090d12;border:1px solid #252f39;padding:3px;border-radius:8px;gap:3px}.style-picker button{flex:1;padding:8px;border:0;background:transparent;border-radius:5px;font-size:11px;color:#7890a2}.style-picker button[aria-pressed=true]{background:#202c36;color:#e0edf6;box-shadow:0 1px 3px #0003}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:23px}.sliders label{display:block}.sliders .group-label{margin-bottom:9px}.range{display:block;width:100%;height:13px;accent-color:var(--accent);cursor:pointer;margin:0}.reduced-row{border-top:1px solid #ffffff0b;margin-top:20px;padding-top:16px;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#8f9fae;gap:10px}.switch-wrap{display:flex;gap:9px;align-items:center;cursor:pointer}.switch-wrap input{appearance:none;position:relative;margin:0;width:27px;height:16px;border-radius:20px;background:#29343f;cursor:pointer;border:1px solid #42515f}.switch-wrap input:before{content:"";position:absolute;height:10px;width:10px;background:#b6c5d2;border-radius:50%;top:2px;left:2px;transition:transform .2s}.switch-wrap input:checked{background:rgba(var(--accent-rgb),.23);border-color:var(--accent)}.switch-wrap input:checked:before{background:var(--accent);transform:translateX(11px)}.ambient-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:10px;color:#8f9fae;gap:12px}.os-motion{font-size:9px;color:#6b8397}.support-note{font-size:10px;color:#667b8d;line-height:1.8;max-width:418px;margin:15px 0 0}.support-note strong{font-weight:500;color:#93a6b8}
@@ -15,6 +15,25 @@
     .home-content{padding:164px 21px 0;position:relative;z-index:1}.home-date{font-size:10px;letter-spacing:.2px;color:#b3c5d2;margin-bottom:3px;text-align:center}.home-time{font-weight:200;font-size:62px;text-align:center;letter-spacing:-2px;line-height:1.1;color:#e1edf4}.home-note{font-size:9px;color:#7d9aad;text-align:center;margin-top:9px}.widget{margin-top:37px;height:87px;padding:15px 16px;border-radius:18px;background:linear-gradient(120deg,#ffffff12,#ffffff05);border:1px solid #ffffff0e;backdrop-filter:blur(8px);position:relative}.widget-eyebrow{font-size:7px;letter-spacing:1.8px;color:#8eaabc}.widget-title{font-size:15px;letter-spacing:-.2px;font-weight:550;margin-top:8px}.widget-subtitle{font-size:8px;color:#8fa7b9;margin-top:5px}.widget-orb{position:absolute;width:45px;height:45px;border:1px solid #78afc86e;border-radius:50%;right:17px;top:20px;background:radial-gradient(circle at 35% 30%,#6d9aaf55,#203b4d55);box-shadow:inset -5px -5px 14px #0005}.app-grid{margin-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}.home-app{font-size:7px;color:#bed0dd}.app-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin:auto auto 6px;font-size:21px;box-shadow:0 2px 5px #0002}.app-phone{background:linear-gradient(#5ccf7a,#30a658)}.app-messages{background:linear-gradient(#6ad58c,#31aa60)}.app-messages span{display:block;width:24px;height:18px;background:white;border-radius:50%;position:relative}.app-messages span:after{content:"";position:absolute;bottom:-2px;left:3px;border-right:5px solid transparent;border-top:6px solid white;transform:rotate(20deg)}.app-photos{background:#eaf0f4;color:#e4a09f}.app-eagle{background:linear-gradient(145deg,#273a49,#101b26);border:1px solid #425767;color:#daf1fc;font-size:16px;font-weight:800}.dock{position:absolute;bottom:23px;left:15px;right:15px;height:67px;border-radius:24px;border:1px solid #ffffff0b;background:#8eb2c51a;display:flex;align-items:center;justify-content:space-evenly;backdrop-filter:blur(10px)}.dock .app-icon{margin:0}.app-browser{background:#dbe9f1;color:#3185bb}.app-music{background:linear-gradient(#e97c90,#c14a69);font-size:27px}.app-settings{background:#879ba8;color:#e4edf3;font-size:27px}.home-indicator{position:absolute;bottom:7px;height:4px;width:105px;background:#d0e1ecaa;left:50%;transform:translateX(-50%);border-radius:20px}.preview-foot{margin:21px 0 0;font-size:10px;color:#8499a9;display:flex;align-items:center;gap:7px}.preview-foot:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}.preview-description{text-align:center;color:#50697d;line-height:1.7;font-size:9px;max-width:290px;margin:9px 0 0;min-height:30px}.page-footer{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 0 28px;border-top:1px solid #ffffff0d;color:#4e6375;font-size:9px;line-height:1.7}.page-footer span:first-child{max-width:650px}.page-footer .signature{white-space:nowrap;letter-spacing:1.3px;color:#6e8598}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@keyframes orbit{to{stroke-dashoffset:-100}}@keyframes change-flash{0%{filter:brightness(1);opacity:calc(.35 + var(--glow) * .65)}25%{filter:brightness(1.65);opacity:1}100%{filter:brightness(1);opacity:calc(.35 + var(--glow) * .65)}}
     .reduce-motion{--geometry:0s}.reduce-motion *, .reduce-motion *:before, .reduce-motion *:after{animation:none!important;transition:none!important}.reduce-motion .orbit rect{stroke-dashoffset:0}
     @media(prefers-reduced-motion:reduce){:root{--geometry:0s}*,*:before,*:after{animation:none!important;transition:none!important}}
+
+    /* 0.2: body color below activity content, with a persistent stronger edge. */
+    .activities{grid-template-columns:repeat(3,minmax(0,1fr))}.activity-button{min-height:57px;font-size:10px}
+    .software-fill{position:absolute;inset:calc(-1 * var(--growth));border-radius:calc(var(--radius,24px) + var(--growth));background:rgba(var(--accent-rgb),var(--fill));pointer-events:none;z-index:0;transition:border-radius var(--geometry)}
+    .halo{inset:calc(-1 * var(--growth));border:calc(var(--line-width) * .75) solid var(--accent);border-radius:calc(var(--radius,24px) + var(--growth));opacity:calc(.65 + var(--glow) * .35);z-index:1;box-shadow:0 0 calc(4px + var(--glow) * 7px) rgba(var(--accent-rgb),.55),0 0 calc(8px + var(--glow) * 12px) rgba(var(--accent-rgb),.2);transition:border-radius var(--geometry),border-color .15s}
+    .orbit{inset:calc(-1 * var(--growth));border:0;border-radius:calc(var(--radius,24px) + var(--growth));z-index:2;filter:drop-shadow(0 0 2px #0008)}
+    .orbit rect,.orbit circle{fill:none;stroke:#f6fbff;stroke-width:2.6;stroke-dasharray:1.5 6;stroke-linecap:round;vector-effect:non-scaling-stroke;animation:none}
+    .orbit rect{rx:calc(var(--radius) + var(--growth));ry:calc(var(--radius) + var(--growth));transition:rx var(--geometry),ry var(--geometry)}
+    .surface.morph .orbit rect,.surface.morph .orbit circle{animation:orbit var(--speed) linear 1}.ambient-motion .orbit rect,.ambient-motion .orbit circle{animation:orbit var(--speed) linear infinite}
+    .style-orbit .halo{border-color:var(--accent);opacity:calc(.65 + var(--glow) * .35)}.style-orbit .orbit{opacity:1}
+    .surface.morph .halo{animation:strong-flash .25s ease-out}.activity-content{z-index:3}.mock{transition:opacity .12s}
+    .aperture[data-state=music] .mock-music,.aperture[data-state=timer] .mock-timer,.aperture[data-state=call] .mock-call,.aperture[data-state=split] .mock-split{transition:opacity .12s}
+    .aperture[data-state=split]{--width:168px;transform:translateX(calc(-50% - 22px))}.aperture[data-state=recording]{--width:144px;--height:30px;--radius:24px;transform:translateX(calc(-50% - 22px))}
+    .track-title,.track-subtitle,.timer-value,.timer-icon,.call-text,.mock-split{text-shadow:0 1px 3px #000a}
+    .satellite{--radius:15px;left:calc(50% + 88px);background:#020203;transform:scale(.9);transition:opacity .12s,transform var(--geometry)}.satellite:before{display:none}
+    .phone.state-recording .satellite,.phone.state-split .satellite{opacity:1;transform:scale(1)}.record-symbol{position:relative;z-index:3;display:block;width:14px;height:14px;border:1.5px solid #fff;border-radius:50%;background:#fb424b;box-shadow:0 0 0 1px #0003}.record-symbol:before{content:"";position:absolute;inset:3px;background:white;border-radius:2px}
+    .hardware-note{max-width:320px;margin:12px 0 0;font-size:10px;line-height:1.6;color:#8e9da9;text-align:center}.hardware-note strong{color:#bdc9d2;font-weight:500}
+    @keyframes strong-flash{0%,100%{filter:brightness(1)}45%{filter:brightness(1.16)}}
+    .reduce-motion .orbit circle{stroke-dashoffset:0}
     @media(min-width:1300px){main{gap:100px}}
     @media(max-width:900px){.shell{padding:0 26px}main{gap:33px;grid-template-columns:minmax(0,1fr) 328px}h1{font-size:47px;letter-spacing:-2px}.controls{padding:18px 15px}.sliders{gap:15px}.brand-name small{display:none}.intro{font-size:12px}.notice{font-size:9px}}
     @media(max-width:700px){.shell{padding:0 23px}.topbar{height:76px}main{grid-template-columns:1fr;gap:37px;padding-top:34px}.copy-column{display:contents}.eyebrow{margin-bottom:13px}h1{font-size:52px;margin-bottom:16px}.intro{font-size:13px;max-width:380px;margin-bottom:16px}.intro-block{order:0}.preview-column{order:1}.controls-wrap{order:2;width:100%;max-width:448px;margin:auto}.controls{max-width:none;padding:22px}.notice{font-size:9px;margin-bottom:0}.device-caption{margin-bottom:13px}.phone{width:316px;height:630px;transform-origin:top center}.screen .home-content{padding-top:156px}.app-grid{gap:12px}.home-content{padding-left:20px;padding-right:20px}.widget{margin-top:30px}.phone .aperture[data-state=music],.phone .aperture[data-state=call]{--width:266px}.preview-foot{margin-top:18px}.support-note{max-width:none}.page-footer{align-items:flex-start;font-size:8px}.topbar .tag{font-size:8px;padding:7px 9px}.brand-name{font-size:17px}}
@@ -25,14 +44,14 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="m4 10 11 5L28 7l-5 11-8 7 1-7L4 10Z" fill="#dff6ff"/><path d="m15 15 1 3 7-6" stroke="#173443" stroke-width="1.5"/></svg></div><div class="brand-name">EAGLE <small>para JinSB</small></div></div>
-      <div class="tag"><span></span>ISLAND LAB</div>
+      <div class="tag"><span></span>ISLAND 0.2</div>
     </header>
     <main>
       <div class="copy-column">
         <div class="intro-block">
           <p class="eyebrow">EAGLE ISLAND</p>
           <h1>Una isla.<br>Más <em>vida.</em></h1>
-          <p class="intro">Un contorno de luz que acompaña a la isla al expandirse y contraerse. El carácter de Eagle, al ritmo de cada cambio.</p>
+          <p class="intro">Toda la isla con tu color. Más presencia en reposo y una silueta que acompaña cada actividad, también la burbuja de grabación.</p>
           <div class="notice"><span class="notice-dot" aria-hidden="true"></span>Simulación visual · no conectada al iPhone</div>
         </div>
         <div class="controls-wrap">
@@ -44,11 +63,12 @@
                 <button class="activity-button" data-state="music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V6l11-2v11M9 8l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg>Música</button>
                 <button class="activity-button" data-state="timer" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="7"/><path d="M12 14V10M10 3h4M12 3v4m6 1 2-2"/></svg>Temporizador</button>
                 <button class="activity-button" data-state="call" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 4 4-2 3c1.8 3.5 3.5 5.2 7 7l3-2 4 4-2 2C10 22 2 14 3 5Z"/></svg>Llamada</button>
+                <button class="activity-button" data-state="recording" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>Grabación</button>
                 <button class="activity-button" data-state="split" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="8" width="14" height="8" rx="4"/><circle cx="20" cy="12" r="3"/></svg>Dos actividades</button>
               </div>
             </div>
             <div class="control-group">
-              <div class="group-label" id="color-label"><span><span class="index">02</span>Color del contorno</span><output id="color-name">Cian</output></div>
+              <div class="group-label" id="color-label"><span><span class="index">02</span>Color de la isla</span><output id="color-name">Cian</output></div>
               <div class="color-row"><div class="swatches" role="group" aria-labelledby="color-label">
                 <button class="swatch" data-color="26,199,255" data-name="Cian" style="--swatch:#1ac7ff" aria-label="Cian" aria-pressed="true"></button>
                 <button class="swatch" data-color="158,64,255" data-name="Violeta" style="--swatch:#9e40ff" aria-label="Violeta" aria-pressed="false"></button>
@@ -62,13 +82,16 @@
               <div class="style-picker" role="group" aria-labelledby="style-label"><button data-style="aura" aria-pressed="true">Aura</button><button data-style="orbit" aria-pressed="false">Órbita</button></div>
             </div>
             <div class="control-group sliders">
+              <label for="fill"><span class="group-label"><span>Color completo</span><output id="fill-value" for="fill">100 %</output></span><input class="range" id="fill" type="range" min="0" max="100" value="100" step="5" aria-valuetext="100 por ciento de color"></label>
+              <label for="width"><span class="group-label"><span>Grosor</span><output id="width-value" for="width">8 pt</output></span><input class="range" id="width" type="range" min="4" max="14" value="8" step="1" aria-valuetext="8 puntos"></label>
+              <label for="growth"><span class="group-label"><span>Presencia en reposo</span><output id="growth-value" for="growth">6 pt</output></span><input class="range" id="growth" type="range" min="0" max="12" value="6" step="1" aria-valuetext="6 puntos"></label>
               <label for="intensity"><span class="group-label"><span>Intensidad</span><output id="intensity-value" for="intensity">75 %</output></span><input class="range" id="intensity" type="range" min="10" max="100" value="75" step="5" aria-valuetext="75 por ciento"></label>
-              <label for="speed"><span class="group-label"><span>Ciclo de órbita</span><output id="speed-value" for="speed">2,4 s</output></span><input class="range" id="speed" type="range" min="0.8" max="5" value="2.4" step="0.1" aria-valuetext="2,4 segundos"></label>
+              <label for="speed"><span class="group-label"><span>Ciclo de luz</span><output id="speed-value" for="speed">2,4 s</output></span><input class="range" id="speed" type="range" min="0.8" max="5" value="2.4" step="0.2" aria-valuetext="2,4 segundos"></label>
             </div>
             <div class="ambient-row"><label class="switch-wrap" for="ambient-motion"><input id="ambient-motion" type="checkbox" role="switch">Órbita continua</label><span class="os-motion">Desactivada por defecto</span></div>
             <div class="reduced-row"><label class="switch-wrap" for="reduce-motion"><input id="reduce-motion" type="checkbox" role="switch">Reducir movimiento</label><span class="os-motion" id="motion-note">Respeta el ajuste del sistema</span></div>
           </section>
-          <p class="support-note">En el tweak, el contorno sigue los límites del contenedor nativo. <strong>El pulso responde al cambio de forma</strong>; esta demo no analiza el sonido. Por defecto, la órbita hace un recorrido al cambiar la geometría. Activa «Órbita continua» para mantener el movimiento.</p>
+          <p class="support-note"><strong>Los sensores y la cámara físicos permanecen negros.</strong> El color ocupa la cápsula de software y sus bordes; el contenido de cada actividad se muestra por encima. Esta es una simulación del diseño 0.2, pendiente de comprobar en el iPhone.</p>
         </div>
       </div>
       <section class="preview-column" aria-label="Vista previa del iPhone">
@@ -78,8 +101,8 @@
             <div class="wallpaper"></div>
             <div class="statusbar"><span>9:41</span><span class="status-icons"><span class="signal"><i></i><i></i><i></i><i></i></span><span class="wifi">⌁</span><span class="battery"></span></span></div>
             <div class="hardware"></div>
-            <div class="aperture" id="aperture" data-state="compact">
-              <div class="halo"></div><div class="orbit"><svg><rect id="orbit-path" x="0" y="0" width="100%" height="100%" rx="24" ry="24"/></svg></div>
+            <div class="aperture surface" id="aperture" data-state="compact">
+              <div class="software-fill"></div><div class="halo"></div><div class="orbit"><svg><rect id="orbit-path" x="0" y="0" width="100%" height="100%" rx="24" ry="24"/></svg></div>
               <div class="activity-content">
                 <div class="mock mock-music"><div class="album">♪</div><div><div class="track-title">Nocturno</div><div class="track-subtitle">Reproducción de ejemplo</div></div><div class="play">Ⅱ</div></div>
                 <div class="mock mock-timer"><span class="timer-icon">◷</span><span class="timer-value">04:32</span></div>
@@ -87,7 +110,7 @@
                 <div class="mock mock-split"><span class="split-note">♪</span><span style="font-size:9px">Ⅱ</span></div>
               </div>
             </div>
-            <div class="satellite">◷</div>
+            <div class="satellite surface" id="satellite"><div class="software-fill"></div><div class="halo"></div><div class="orbit"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/></svg></div><span class="record-symbol"></span></div>
             <div class="home-content">
               <div class="home-date">Viernes, 1 de enero</div><div class="home-time">9:41</div><div class="home-note">Todo en su lugar.</div>
               <div class="widget"><div class="widget-eyebrow">TU ESPACIO</div><div class="widget-title">Un poco de calma.</div><div class="widget-subtitle">Hecho a tu manera.</div><div class="widget-orb"></div></div>
@@ -96,8 +119,9 @@
             <div class="dock"><div class="app-icon app-browser">◈</div><div class="app-icon app-music">♫</div><div class="app-icon app-settings">⚙</div><div class="app-icon app-messages"><span></span></div></div><div class="home-indicator"></div>
           </div>
         </div>
-        <p class="preview-foot" id="state-title">Reposo · contorno compacto</p>
-        <p class="preview-description" id="state-description">La luz enmarca la isla y conserva el área negra de los sensores.</p>
+        <p class="preview-foot" id="state-title">Reposo · color y presencia</p>
+        <p class="preview-description" id="state-description">La cápsula tiene color completo y un borde visible alrededor de los sensores negros.</p>
+        <p class="hardware-note"><strong>La parte física negra no cambia de color.</strong><br>Demostración del diseño; el resultado real depende de iOS.</p>
         <div class="sr-only" id="announcement" aria-live="polite" aria-atomic="true">Simulación en reposo, color cian, estilo aura.</div>
       </section>
     </main>
@@ -108,39 +132,33 @@
       'use strict';
       const root = document.documentElement;
       const aperture = document.getElementById('aperture');
+      const satellite = document.getElementById('satellite');
       const phone = document.getElementById('phone');
-      const orbitPath = document.getElementById('orbit-path');
       const reduced = document.getElementById('reduce-motion');
       const osReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       const states = {
-        compact: ['Reposo · contorno compacto', 'La luz enmarca la isla y conserva el área negra de los sensores.'],
-        music: ['Música · expansión simulada', 'El contorno se adapta al panel expandido. La animación no sigue el audio.'],
-        timer: ['Temporizador · estado simulado', 'La silueta se ensancha y la luz acompaña el cambio de tamaño.'],
-        call: ['Llamada · expansión simulada', 'Un breve pulso acompaña la expansión; después, el brillo se estabiliza.'],
-        split: ['Dos actividades · estado simulado', 'Demostración visual de dos superficies. Su disposición real depende de iOS.']
+        compact: ['Reposo · color y presencia', 'La cápsula tiene color completo y un borde visible alrededor de los sensores negros.'],
+        music: ['Música · expansión simulada', 'El fondo y su contorno acompañan la misma superficie; el contenido conserva su lugar por encima.'],
+        timer: ['Temporizador · estado simulado', 'La silueta cambia en una transición breve. La duración del ciclo de luz no retrasa la geometría.'],
+        call: ['Llamada · expansión simulada', 'El fondo tiene el color elegido y los controles de ejemplo siguen delante.'],
+        recording: ['Grabación · dos superficies', 'La burbuja de grabación tiene su propio fondo de color y su propio contorno.'],
+        split: ['Dos actividades · dos contornos', 'Cada superficie tiene su borde; el espacio entre ambas se mantiene abierto.']
       };
       let colorName = 'Cian';
       let styleName = 'Aura';
       let flashTimeout;
-      let geometryFrame;
       let orbitDuration = 2.4;
 
       function pressed(button, selector) {
         document.querySelectorAll(selector).forEach(item => item.setAttribute('aria-pressed', String(item === button)));
       }
       function announce() {
-        document.getElementById('announcement').textContent = `${states[aperture.dataset.state][0]}. Color ${colorName}. Estilo ${styleName}.`;
+        document.getElementById('announcement').textContent = `${states[aperture.dataset.state][0]}. Color ${colorName}. Estilo ${styleName}. Los sensores físicos permanecen negros.`;
       }
-      function updateOrbitRadius() {
-        const radius = Math.max(0, (parseFloat(getComputedStyle(aperture).borderRadius) || 24) - 3);
-        orbitPath.setAttribute('rx', radius);
-        orbitPath.setAttribute('ry', radius);
-      }
-      function followMorph(start) {
-        updateOrbitRadius();
-        if (performance.now() - start < 700 && !root.classList.contains('reduce-motion')) {
-          geometryFrame = requestAnimationFrame(() => followMorph(start));
-        }
+      function clearPulse() {
+        clearTimeout(flashTimeout);
+        aperture.classList.remove('morph');
+        satellite.classList.remove('morph');
       }
       document.querySelectorAll('.activity-button').forEach(button => button.addEventListener('click', () => {
         const state = button.dataset.state;
@@ -148,16 +166,18 @@
         pressed(button, '.activity-button');
         aperture.dataset.state = state;
         phone.classList.toggle('state-split', state === 'split');
+        phone.classList.toggle('state-recording', state === 'recording');
         document.getElementById('state-title').textContent = states[state][0];
         document.getElementById('state-description').textContent = states[state][1];
-        clearTimeout(flashTimeout);
-        cancelAnimationFrame(geometryFrame);
-        aperture.classList.remove('morph');
+        clearPulse();
         if (!root.classList.contains('reduce-motion')) {
-          requestAnimationFrame(() => { aperture.classList.add('morph'); });
-          flashTimeout = setTimeout(() => aperture.classList.remove('morph'), Math.max(850, orbitDuration * 1000 + 50));
+          requestAnimationFrame(() => {
+            if (root.classList.contains('reduce-motion')) return;
+            aperture.classList.add('morph');
+            satellite.classList.add('morph');
+          });
+          flashTimeout = setTimeout(clearPulse, orbitDuration * 1000 + 50);
         }
-        followMorph(performance.now());
         announce();
       }));
       document.querySelectorAll('.swatch').forEach(button => button.addEventListener('click', () => {
@@ -174,12 +194,18 @@
         styleName = button.dataset.style === 'orbit' ? 'Órbita' : 'Aura';
         announce();
       }));
-      document.getElementById('intensity').addEventListener('input', event => {
-        const value = Number(event.target.value);
-        root.style.setProperty('--glow', value / 100);
-        document.getElementById('intensity-value').textContent = `${value} %`;
-        event.target.setAttribute('aria-valuetext', `${value} por ciento`);
-      });
+      function range(id, property, format, spoken) {
+        document.getElementById(id).addEventListener('input', event => {
+          const value = Number(event.target.value);
+          root.style.setProperty(property, id === 'fill' || id === 'intensity' ? value / 100 : `${value}px`);
+          document.getElementById(`${id}-value`).textContent = format(value);
+          event.target.setAttribute('aria-valuetext', spoken(value));
+        });
+      }
+      range('fill', '--fill', value => `${value} %`, value => `${value} por ciento de color`);
+      range('width', '--line-width', value => `${value} pt`, value => `${value} puntos`);
+      range('growth', '--growth', value => `${value} pt`, value => `${value} puntos`);
+      range('intensity', '--glow', value => `${value} %`, value => `${value} por ciento`);
       document.getElementById('speed').addEventListener('input', event => {
         orbitDuration = Number(event.target.value);
         root.style.setProperty('--speed', `${orbitDuration}s`);
@@ -194,19 +220,13 @@
         const reduce = reduced.checked || osReduced.matches;
         root.classList.toggle('reduce-motion', reduce);
         document.getElementById('motion-note').textContent = osReduced.matches ? 'Activado por el sistema' : 'Respeta el ajuste del sistema';
-        if (reduce) {
-          clearTimeout(flashTimeout);
-          cancelAnimationFrame(geometryFrame);
-          aperture.classList.remove('morph');
-        }
-        requestAnimationFrame(updateOrbitRadius);
+        if (reduce) clearPulse();
       }
       reduced.addEventListener('change', applyReducedMotion);
       if (osReduced.addEventListener) osReduced.addEventListener('change', applyReducedMotion);
       else osReduced.addListener(applyReducedMotion);
-      window.addEventListener('resize', updateOrbitRadius);
       applyReducedMotion();
-      updateOrbitRadius();
+      announce();
     })();
   </script>
 </body>
